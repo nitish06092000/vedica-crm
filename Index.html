@@ -1,0 +1,1448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vedica Health Care — RCM Pro</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{
+  --teal:#0D4C5C;--teal-mid:#1A6B7E;--teal-light:#E8F4F7;
+  --coral:#E8634A;--coral-soft:#FDF0ED;
+  --sage:#A8C5A0;--sage-soft:#F0F6EE;
+  --gold:#D4A843;--gold-soft:#FDF6E8;
+  --white:#F8FAFA;--card:#FFFFFF;--text:#1C2B30;--muted:#6B8A92;
+  --border:#D8EAED;--sw:242px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',sans-serif;background:var(--white);color:var(--text);min-height:100vh;overflow-x:hidden}
+
+/* ── LOGIN ── */
+#login-screen{position:fixed;inset:0;background:linear-gradient(135deg,#0D4C5C 0%,#1A6B7E 60%,#0D4C5C 100%);z-index:9000;display:flex;align-items:center;justify-content:center}
+.login-card{background:#fff;border-radius:20px;padding:40px 38px;width:400px;max-width:92vw;box-shadow:0 30px 80px rgba(0,0,0,.35);text-align:center;animation:modalIn .4s ease}
+.login-logo{width:64px;height:64px;background:var(--coral);border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:30px;margin:0 auto 16px}
+.login-title{font-family:'Playfair Display',serif;font-size:24px;font-weight:700;color:var(--teal)}
+.login-sub{font-size:12px;color:var(--muted);margin:4px 0 24px;letter-spacing:1.4px;text-transform:uppercase}
+.login-field{text-align:left;margin-bottom:14px}
+.login-hint{margin-top:16px;font-size:11.5px;color:var(--muted);background:var(--teal-light);border-radius:8px;padding:8px 10px}
+.login-err{color:#C62828;font-size:12px;font-weight:600;margin-top:10px;display:none}
+
+/* ── APP LAYOUT ── */
+#app{display:none}
+.sidebar{width:var(--sw);height:100vh;background:var(--teal);display:flex;flex-direction:column;position:fixed;top:0;left:0;z-index:200;overflow-y:auto}
+.logo-wrap{padding:22px 20px 14px;border-bottom:1px solid rgba(255,255,255,.12)}
+.logo-row{display:flex;align-items:center;gap:10px}
+.logo-icon{width:36px;height:36px;background:var(--coral);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.logo-text{font-family:'Playfair Display',serif;font-size:15px;font-weight:700;color:#fff;line-height:1.2}
+.logo-tag{font-size:9px;color:rgba(255,255,255,.4);letter-spacing:1.6px;text-transform:uppercase;margin:4px 0 0 46px}
+.nav-group-title{padding:14px 20px 5px;font-size:9.5px;color:rgba(255,255,255,.35);letter-spacing:1.8px;text-transform:uppercase;font-weight:700}
+.nav-item{display:flex;align-items:center;gap:11px;padding:8px 16px;margin:2px 8px;border-radius:10px;cursor:pointer;font-size:13px;color:rgba(255,255,255,.65);transition:.2s}
+.nav-item:hover{background:rgba(255,255,255,.09);color:#fff}
+.nav-item.active{background:rgba(255,255,255,.16);color:#fff;font-weight:600}
+.nav-icon{font-size:15px}
+.nav-badge{margin-left:auto;background:var(--coral);color:#fff;font-size:10px;font-weight:700;padding:1px 7px;border-radius:20px}
+.sidebar-footer{margin-top:auto;padding:14px 16px;border-top:1px solid rgba(255,255,255,.1)}
+.user-row{display:flex;align-items:center;gap:10px}
+.u-avatar{width:32px;height:32px;border-radius:50%;background:var(--gold);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;flex-shrink:0}
+.u-name{font-size:12px;font-weight:600;color:#fff}
+.u-role{font-size:10.5px;color:rgba(255,255,255,.4)}
+.logout-btn{margin-left:auto;background:rgba(255,255,255,.12);border:none;color:#fff;font-size:11px;padding:5px 10px;border-radius:6px;cursor:pointer}
+.logout-btn:hover{background:rgba(255,255,255,.22)}
+
+.main{margin-left:var(--sw);display:flex;flex-direction:column;min-height:100vh}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 26px;background:var(--card);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100}
+.topbar-title{font-family:'Playfair Display',serif;font-size:19px;font-weight:700;color:var(--teal);white-space:nowrap}
+.topbar-sub{font-size:11px;color:var(--muted)}
+.topbar-right{display:flex;align-items:center;gap:10px}
+.gsearch-wrap{position:relative;flex:1;max-width:340px}
+.gsearch{display:flex;align-items:center;gap:8px;background:var(--white);border:1px solid var(--border);border-radius:10px;padding:7px 12px}
+.gsearch input{border:none;outline:none;background:transparent;font-family:'Inter',sans-serif;font-size:13px;width:100%}
+.gsearch-results{position:absolute;top:calc(100% + 6px);left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:12px;box-shadow:0 12px 40px rgba(13,76,92,.16);max-height:320px;overflow-y:auto;display:none;z-index:500}
+.gsr-item{padding:10px 14px;cursor:pointer;display:flex;align-items:center;gap:10px;border-bottom:1px solid #F0F5F6;font-size:13px}
+.gsr-item:hover{background:var(--teal-light)}
+.gsr-type{font-size:10px;font-weight:700;text-transform:uppercase;color:#fff;background:var(--teal-mid);padding:2px 7px;border-radius:5px;flex-shrink:0}
+.live-pill{display:flex;align-items:center;gap:6px;background:var(--teal-light);color:var(--teal);font-size:11.5px;font-weight:600;padding:5px 12px;border-radius:20px;white-space:nowrap}
+.live-dot{width:7px;height:7px;border-radius:50%;background:#4CAF50;animation:blink 1.8s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.4}}
+.btn{border:none;cursor:pointer;font-family:'Inter',sans-serif;font-weight:600;border-radius:8px;transition:.2s;display:inline-flex;align-items:center;gap:6px}
+.btn-primary{background:var(--coral);color:#fff;padding:8px 16px;font-size:13px}
+.btn-primary:hover{opacity:.88}
+.btn-secondary{background:var(--teal-light);color:var(--teal);padding:8px 14px;font-size:13px}
+.btn-secondary:hover{background:var(--border)}
+.btn-sm{padding:4px 10px;font-size:11.5px}
+.btn-danger{background:#FFEBEE;color:#C62828;padding:4px 10px;font-size:11.5px;border-radius:6px}
+.btn-success{background:#E8F5E9;color:#2E7D32;padding:4px 10px;font-size:11.5px;border-radius:6px}
+.btn-wa{background:#E7F8EE;color:#128C4B;padding:4px 10px;font-size:11.5px;border-radius:6px}
+
+.content{padding:22px 26px;flex:1}
+.page{display:none;animation:fadeIn .25s ease}
+.page.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px}
+.card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:8px}
+.card-title{font-family:'Playfair Display',serif;font-size:16px;font-weight:700;color:var(--teal)}
+.card-sub{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;font-weight:600}
+.kpi-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px 18px;position:relative;overflow:hidden;transition:box-shadow .2s}
+.kpi-card:hover{box-shadow:0 4px 20px rgba(13,76,92,.1)}
+.kpi-bar{position:absolute;top:0;left:0;width:4px;height:100%}
+.kpi-label{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;margin-bottom:7px}
+.kpi-value{font-family:'Playfair Display',serif;font-size:26px;font-weight:700;color:var(--teal);line-height:1;margin-bottom:5px}
+.kpi-unit{font-family:'Inter',sans-serif;font-size:12px;font-weight:500;color:var(--muted);margin-left:3px}
+.kpi-delta{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;padding:2px 8px;border-radius:6px}
+.up{color:#2E7D32;background:#E8F5E9}.down{color:#C62828;background:#FFEBEE}
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+thead th{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:var(--muted);padding:0 10px 9px;text-align:left;border-bottom:1px solid var(--border);white-space:nowrap}
+thead th:first-child{padding-left:0}
+tbody tr{transition:background .15s}
+tbody tr:hover{background:var(--teal-light)}
+tbody td{padding:10px;font-size:12.5px;color:var(--text);border-bottom:1px solid #EEF3F4;vertical-align:middle}
+tbody td:first-child{padding-left:0}
+.badge{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:20px;font-size:10.5px;font-weight:700;white-space:nowrap}
+.badge::before{content:'';width:6px;height:6px;border-radius:50%}
+.b-paid{background:#E8F5E9;color:#2E7D32}.b-paid::before{background:#4CAF50}
+.b-pending{background:#FFF8E1;color:#E65100}.b-pending::before{background:#FFC107}
+.b-partial{background:#EDE7F6;color:#5E35B1}.b-partial::before{background:#7E57C2}
+.b-overdue{background:#FFEBEE;color:#C62828}.b-overdue::before{background:#F44336}
+.b-process{background:var(--teal-light);color:var(--teal)}.b-process::before{background:var(--teal)}
+.b-active{background:#E8F5E9;color:#2E7D32}.b-active::before{background:#4CAF50}
+.b-inactive{background:#F5F5F5;color:#666}.b-inactive::before{background:#aaa}
+.b-submitted{background:#E3F2FD;color:#1565C0}.b-submitted::before{background:#1565C0}
+.b-approved{background:#E8F5E9;color:#2E7D32}.b-approved::before{background:#4CAF50}
+.b-rejected{background:#FFEBEE;color:#C62828}.b-rejected::before{background:#F44336}
+.b-new{background:#E3F2FD;color:#1565C0}.b-new::before{background:#1E88E5}
+.b-contacted{background:#FFF8E1;color:#E65100}.b-contacted::before{background:#FFB300}
+.b-converted{background:#E8F5E9;color:#2E7D32}.b-converted::before{background:#43A047}
+.b-lost{background:#F5F5F5;color:#757575}.b-lost::before{background:#9E9E9E}
+.avatar{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;flex-shrink:0}
+.patient-cell{display:flex;align-items:center;gap:8px}
+.p-name{font-weight:600;color:var(--teal);cursor:pointer}
+.p-name:hover{text-decoration:underline}
+.p-id{font-size:10.5px;color:var(--muted)}
+.filter-bar{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.search-box{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--border);border-radius:8px;padding:7px 12px;flex:1;min-width:180px}
+.search-box input{border:none;outline:none;font-family:'Inter',sans-serif;font-size:13px;background:transparent;width:100%}
+select.filter-select{border:1px solid var(--border);border-radius:8px;padding:7px 12px;font-family:'Inter',sans-serif;font-size:13px;background:var(--card);outline:none;cursor:pointer}
+.pipeline{display:flex;align-items:flex-start;position:relative;margin:6px 0 2px}
+.pipeline::before{content:'';position:absolute;top:22px;left:24px;right:24px;height:2px;background:linear-gradient(to right,var(--coral),var(--teal-mid),var(--sage),var(--gold));z-index:0}
+.p-step{flex:1;display:flex;flex-direction:column;align-items:center;z-index:1}
+.p-dot{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:17px;margin-bottom:9px;border:3px solid var(--card);transition:.25s}
+.p-dot:hover{transform:scale(1.12)}
+.p-dot.done{background:var(--coral)}.p-dot.running{background:var(--teal);box-shadow:0 0 0 6px var(--teal-light)}.p-dot.wait{background:var(--border)}
+.p-lbl{font-size:10.5px;font-weight:700;text-align:center;margin-bottom:1px}
+.p-cnt{font-size:10px;color:var(--muted);text-align:center}
+.alert-strip{display:flex;gap:10px;margin-bottom:18px;flex-wrap:wrap}
+.alert-chip{display:flex;align-items:center;gap:8px;padding:8px 13px;border-radius:10px;font-size:11.5px;font-weight:600;flex:1;min-width:190px}
+.a-warn{background:#FFF8E1;color:#E65100;border:1px solid #FFE0B2}
+.a-error{background:#FFEBEE;color:#B71C1C;border:1px solid #FFCDD2}
+.a-info{background:var(--teal-light);color:var(--teal);border:1px solid var(--border)}
+.a-ok{background:#E8F5E9;color:#2E7D32;border:1px solid #C8E6C9}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:999;align-items:center;justify-content:center;padding:16px}
+.modal-overlay.open{display:flex}
+.modal{background:var(--card);border-radius:16px;width:540px;max-width:96vw;max-height:92vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.25);animation:modalIn .25s ease}
+.modal.wide{width:760px}
+@keyframes modalIn{from{transform:scale(.95);opacity:0}to{transform:scale(1);opacity:1}}
+.modal-head{display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid var(--border);position:sticky;top:0;background:#fff;z-index:5;border-radius:16px 16px 0 0}
+.modal-title{font-family:'Playfair Display',serif;font-size:17px;font-weight:700;color:var(--teal)}
+.modal-close{background:none;border:none;font-size:22px;cursor:pointer;color:var(--muted);line-height:1}
+.modal-close:hover{color:var(--text)}
+.modal-body{padding:18px 22px}
+.modal-footer{padding:13px 22px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:10px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.form-group{display:flex;flex-direction:column;gap:5px}
+.form-group.full{grid-column:1/-1}
+label{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.6px}
+input[type=text],input[type=email],input[type=tel],input[type=date],input[type=number],input[type=password],input[type=month],select,textarea{border:1px solid var(--border);border-radius:8px;padding:9px 12px;font-family:'Inter',sans-serif;font-size:13.5px;color:var(--text);background:var(--white);outline:none;width:100%;transition:border .2s}
+input:focus,select:focus,textarea:focus{border-color:var(--teal)}
+textarea{resize:vertical;min-height:64px}
+#toast-container{position:fixed;bottom:24px;right:24px;z-index:9999;display:flex;flex-direction:column;gap:8px}
+.toast{background:var(--teal);color:#fff;padding:11px 17px;border-radius:10px;font-size:13px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.2);animation:slideUp .3s ease;max-width:320px}
+.toast.success{background:#2E7D32}.toast.error{background:#C62828}.toast.warn{background:#E65100}
+@keyframes slideUp{from{transform:translateY(20px);opacity:0}to{transform:translateY(0);opacity:1}}
+.donut-wrap{position:relative;width:126px;height:126px;margin:0 auto 14px}
+.donut-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center}
+.donut-pct{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:var(--teal);display:block;line-height:1}
+.donut-lbl{font-size:9.5px;color:var(--muted);font-weight:600;display:block;margin-top:2px}
+.legend-item{display:flex;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border)}
+.legend-item:last-child{border-bottom:none}
+.legend-left{display:flex;align-items:center;gap:8px}
+.legend-dot{width:10px;height:10px;border-radius:3px;flex-shrink:0}
+.legend-label{font-size:12px;font-weight:500}
+.legend-value{font-size:12px;font-weight:700}
+.chart-box{position:relative;height:210px}
+.empty{text-align:center;padding:38px 0;color:var(--muted)}
+.empty-icon{font-size:36px;margin-bottom:8px}
+.empty-text{font-size:13.5px;font-weight:500}
+.prog-bar-wrap{background:var(--border);border-radius:4px;height:6px;overflow:hidden;margin-top:5px}
+.prog-bar{height:100%;border-radius:4px;background:var(--teal);transition:width .6s ease}
+.att-cell{width:36px;height:32px;border:none;border-radius:7px;font-weight:700;font-size:11px;cursor:pointer;transition:.15s;font-family:'Inter',sans-serif}
+.att-P{background:#E8F5E9;color:#2E7D32}.att-A{background:#FFEBEE;color:#C62828}.att-L{background:#FFF8E1;color:#E65100}.att-none{background:#F2F6F7;color:#B0BEC5}
+.att-cell:hover{transform:scale(1.1)}
+.tl-item{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid #F0F5F6}
+.tl-item:last-child{border-bottom:none}
+.tl-icon{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.tl-text{font-size:12.5px;line-height:1.45}
+.tl-time{font-size:10.5px;color:var(--muted);margin-top:1px}
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 18px;margin-bottom:14px}
+.detail-item{padding:8px 0;border-bottom:1px solid #F0F5F6}
+.detail-label{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.6px}
+.detail-value{font-size:13.5px;font-weight:600;margin-top:2px}
+.tab-row{display:flex;gap:6px;margin:14px 0 12px;border-bottom:1px solid var(--border);padding-bottom:0}
+.tab{padding:8px 14px;font-size:12.5px;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tab.active{color:var(--teal);border-bottom-color:var(--coral)}
+.aging-bucket{border-radius:12px;padding:14px;text-align:center;border:1px solid var(--border)}
+.aging-amt{font-family:'Playfair Display',serif;font-size:20px;font-weight:700}
+.aging-lbl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin-top:3px}
+
+/* ── PRINT ── */
+#print-area{display:none}
+@media print{
+  body>*:not(#print-area){display:none !important}
+  #print-area{display:block !important;padding:20px}
+}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:10px}
+@media(max-width:900px){.grid4{grid-template-columns:1fr 1fr}.grid3{grid-template-columns:1fr}.grid2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<!-- ══ LOGIN ══ -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logo">🌿</div>
+    <div class="login-title">Vedica Health Care</div>
+    <div class="login-sub">RCM Management System</div>
+    <div class="login-field"><label>Username</label><input type="text" id="login-user" placeholder="admin" value="admin"></div>
+    <div class="login-field"><label>Password</label><input type="password" id="login-pass" placeholder="••••••••" value="admin123" onkeydown="if(event.key==='Enter')doLogin()"></div>
+    <button class="btn btn-primary" style="width:100%;justify-content:center;padding:11px" onclick="doLogin()">Sign In</button>
+    <div class="login-err" id="login-err">Invalid username or password</div>
+    <div class="login-hint">Demo login — <b>admin</b> / <b>admin123</b></div>
+  </div>
+</div>
+
+<div id="app">
+<!-- ══ SIDEBAR ══ -->
+<aside class="sidebar">
+  <div class="logo-wrap">
+    <div class="logo-row"><div class="logo-icon">🌿</div><div class="logo-text">Vedica<br>Health Care</div></div>
+    <div class="logo-tag">RCM Pro System</div>
+  </div>
+  <div class="nav-group-title">Business</div>
+  <div class="nav-item active" data-page="dashboard" onclick="nav('dashboard',this)"><span class="nav-icon">📊</span> Dashboard</div>
+  <div class="nav-item" data-page="enquiries" onclick="nav('enquiries',this)"><span class="nav-icon">📞</span> Enquiries <span class="nav-badge" id="enq-badge">0</span></div>
+  <div class="nav-group-title">Revenue Cycle</div>
+  <div class="nav-item" data-page="patients" onclick="nav('patients',this)"><span class="nav-icon">👤</span> Patients</div>
+  <div class="nav-item" data-page="services" onclick="nav('services',this)"><span class="nav-icon">🏠</span> Services</div>
+  <div class="nav-item" data-page="claims" onclick="nav('claims',this)"><span class="nav-icon">📋</span> Claims <span class="nav-badge" id="claims-badge">0</span></div>
+  <div class="nav-item" data-page="billing" onclick="nav('billing',this)"><span class="nav-icon">💳</span> Billing &amp; Invoices</div>
+  <div class="nav-item" data-page="payments" onclick="nav('payments',this)"><span class="nav-icon">💰</span> Payments</div>
+  <div class="nav-group-title">Workforce</div>
+  <div class="nav-item" data-page="staff" onclick="nav('staff',this)"><span class="nav-icon">👩‍⚕️</span> Care Staff</div>
+  <div class="nav-item" data-page="attendance" onclick="nav('attendance',this)"><span class="nav-icon">📅</span> Attendance</div>
+  <div class="nav-item" data-page="payroll" onclick="nav('payroll',this)"><span class="nav-icon">💵</span> Payroll</div>
+  <div class="nav-group-title">Insights</div>
+  <div class="nav-item" data-page="reports" onclick="nav('reports',this)"><span class="nav-icon">📈</span> Reports</div>
+  <div class="nav-item" data-page="activity" onclick="nav('activity',this)"><span class="nav-icon">📜</span> Activity Log</div>
+  <div class="nav-item" data-page="settings" onclick="nav('settings',this)"><span class="nav-icon">⚙️</span> Settings</div>
+  <div class="sidebar-footer">
+    <div class="user-row">
+      <div class="u-avatar">AK</div>
+      <div><div class="u-name">Admin Kapoor</div><div class="u-role">RCM Manager</div></div>
+      <button class="logout-btn" onclick="doLogout()">Logout</button>
+    </div>
+  </div>
+</aside>
+
+<!-- ══ MAIN ══ -->
+<main class="main">
+  <header class="topbar">
+    <div><div class="topbar-title" id="page-title">Dashboard</div><div class="topbar-sub" id="page-sub">Noida &amp; Delhi NCR Operations</div></div>
+    <div class="gsearch-wrap">
+      <div class="gsearch">🔎 <input type="text" id="gsearch-input" placeholder="Search patients, invoices, claims, staff…" oninput="globalSearch()" onblur="setTimeout(()=>{document.getElementById('gsearch-results').style.display='none'},200)"></div>
+      <div class="gsearch-results" id="gsearch-results"></div>
+    </div>
+    <div class="topbar-right">
+      <div class="live-pill"><span class="live-dot"></span>Live</div>
+      <span style="font-size:11.5px;color:var(--muted);white-space:nowrap" id="current-date"></span>
+      <button class="btn btn-primary" id="top-action-btn">+ New Patient</button>
+    </div>
+  </header>
+  <div class="content">
+
+    <!-- ══ DASHBOARD ══ -->
+    <div class="page active" id="page-dashboard">
+      <div class="alert-strip" id="dash-alerts"></div>
+      <div class="card" style="margin-bottom:18px">
+        <div class="card-header"><span class="card-title">Patient Revenue Journey</span><span class="card-sub">Live Pipeline</span></div>
+        <div class="pipeline" id="dash-pipeline"></div>
+      </div>
+      <div class="grid4" style="margin-bottom:18px" id="dash-kpis"></div>
+      <div class="grid2" style="margin-bottom:18px">
+        <div class="card">
+          <div class="card-header"><span class="card-title">Recent Claims</span><button class="btn btn-secondary btn-sm" onclick="navTo('claims')">View All</button></div>
+          <div class="tbl-wrap"><table><thead><tr><th>Patient</th><th>Service</th><th>Amount</th><th>Status</th></tr></thead><tbody id="dash-claims-body"></tbody></table></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">Collection Summary</span><span class="card-sub">This Month</span></div>
+          <div class="donut-wrap"><canvas id="donutChart"></canvas><div class="donut-center"><span class="donut-pct" id="donut-pct">0%</span><span class="donut-lbl">Collected</span></div></div>
+          <div id="collection-legend"></div>
+        </div>
+      </div>
+      <div class="grid2" style="margin-bottom:18px">
+        <div class="card">
+          <div class="card-header"><span class="card-title">Monthly Revenue Trend</span><span class="card-sub">6 Months</span></div>
+          <div class="chart-box"><canvas id="revenueChart"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">Recent Activity</span><button class="btn btn-secondary btn-sm" onclick="navTo('activity')">Full Log</button></div>
+          <div id="dash-activity"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">Receivables Aging</span><span class="card-sub">Outstanding by Days</span></div>
+        <div class="grid4" id="dash-aging"></div>
+      </div>
+    </div>
+
+    <!-- ══ ENQUIRIES ══ -->
+    <div class="page" id="page-enquiries">
+      <div class="grid4" style="margin-bottom:18px" id="enq-kpis"></div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">Enquiry Pipeline <span id="enq-count" style="font-size:12px;font-weight:500;color:var(--muted)"></span></span>
+          <div style="display:flex;gap:8px"><button class="btn btn-secondary btn-sm" onclick="exportCSV('enquiries')">📥 Export</button><button class="btn btn-primary" onclick="openModal('enquiry-modal')">+ New Enquiry</button></div></div>
+        <div class="filter-bar">
+          <div class="search-box">🔍 <input type="text" id="enq-search" placeholder="Search name, phone…" oninput="renderEnquiries()"></div>
+          <select class="filter-select" id="enq-status-filter" onchange="renderEnquiries()"><option value="">All Status</option><option>New</option><option>Contacted</option><option>Converted</option><option>Lost</option></select>
+          <select class="filter-select" id="enq-source-filter" onchange="renderEnquiries()"><option value="">All Sources</option><option>Website</option><option>WhatsApp</option><option>Referral</option><option>Just Dial</option><option>Google</option><option>Walk-in</option></select>
+        </div>
+        <div class="tbl-wrap"><table><thead><tr><th>Enquiry</th><th>Interest</th><th>Source</th><th>Date</th><th>Status</th><th>Actions</th></tr></thead><tbody id="enq-table-body"></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- ══ PATIENTS ══ -->
+    <div class="page" id="page-patients">
+      <div class="filter-bar">
+        <div class="search-box">🔍 <input type="text" id="patient-search" placeholder="Search patient name, ID, phone…" oninput="renderPatients()"></div>
+        <select class="filter-select" id="patient-status-filter" onchange="renderPatients()"><option value="">All Status</option><option>Active</option><option>Inactive</option><option>Discharged</option></select>
+        <select class="filter-select" id="patient-type-filter" onchange="renderPatients()"><option value="">All Types</option><option>Elder Care</option><option>Post-Op</option><option>Physiotherapy</option><option>Dementia</option><option>Medical Companion</option></select>
+        <button class="btn btn-secondary btn-sm" onclick="exportCSV('patients')">📥 Export CSV</button>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">Patient Registry <span id="patient-count" style="font-size:12px;font-weight:500;color:var(--muted)"></span></span>
+          <button class="btn btn-primary" onclick="openPatientModal()">+ Add Patient</button></div>
+        <div class="tbl-wrap"><table><thead><tr><th>Patient</th><th>Type</th><th>Care Staff</th><th>Location</th><th>Outstanding</th><th>Status</th><th>Actions</th></tr></thead><tbody id="patient-table-body"></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- ══ SERVICES ══ -->
+    <div class="page" id="page-services">
+      <div class="grid3" style="margin-bottom:18px" id="service-kpi-row"></div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">Active Services</span><button class="btn btn-primary" onclick="openModal('service-modal')">+ New Service</button></div>
+        <div class="filter-bar">
+          <div class="search-box">🔍 <input type="text" id="service-search" placeholder="Search service…" oninput="renderServices()"></div>
+          <select class="filter-select" id="service-type-filter" onchange="renderServices()"><option value="">All Types</option><option>Elder Care</option><option>Post-Op Nursing</option><option>Physiotherapy</option><option>Dementia Care</option><option>Medical Companion</option><option>Nurse Visit</option></select>
+        </div>
+        <div class="tbl-wrap"><table><thead><tr><th>ID</th><th>Patient</th><th>Type</th><th>Staff</th><th>Start</th><th>Rate</th><th>Status</th><th>Actions</th></tr></thead><tbody id="service-table-body"></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- ══ CLAIMS ══ -->
+    <div class="page" id="page-claims">
+      <div class="grid4" style="margin-bottom:18px" id="claims-kpi-row"></div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">Claims Management</span><button class="btn btn-primary" onclick="openModal('claim-modal')">+ File Claim</button></div>
+        <div class="filter-bar">
+          <div class="search-box">🔍 <input type="text" id="claim-search" placeholder="Search claim…" oninput="renderClaims()"></div>
+          <select class="filter-select" id="claim-status-filter" onchange="renderClaims()"><option value="">All Status</option><option>Submitted</option><option>Approved</option><option>Pending</option><option>Rejected</option></select>
+        </div>
+        <div class="tbl-wrap"><table><thead><tr><th>Claim</th><th>Patient</th><th>Insurer</th><th>Amount</th><th>Submitted</th><th>Status</th><th>Actions</th></tr></thead><tbody id="claims-table-body"></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- ══ BILLING ══ -->
+    <div class="page" id="page-billing">
+      <div class="grid4" style="margin-bottom:18px" id="billing-kpi-row"></div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">Invoices</span>
+          <div style="display:flex;gap:8px"><button class="btn btn-secondary btn-sm" onclick="exportCSV('invoices')">📥 Export</button><button class="btn btn-primary" onclick="openModal('invoice-modal')">+ Generate Invoice</button></div></div>
+        <div class="filter-bar">
+          <div class="search-box">🔍 <input type="text" id="billing-search" placeholder="Search invoice…" oninput="renderBilling()"></div>
+          <select class="filter-select" id="billing-status-filter" onchange="renderBilling()"><option value="">All Status</option><option>Paid</option><option>Partial</option><option>Pending</option><option>Overdue</option></select>
+        </div>
+        <div class="tbl-wrap"><table><thead><tr><th>Invoice</th><th>Patient</th><th>Total</th><th>Paid</th><th>Balance</th><th>Due Date</th><th>Status</th><th>Actions</th></tr></thead><tbody id="billing-table-body"></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- ══ PAYMENTS ══ -->
+    <div class="page" id="page-payments">
+      <div class="grid4" style="margin-bottom:18px" id="payments-kpi-row"></div>
+      <div class="grid2" style="margin-bottom:18px">
+        <div class="card"><div class="card-header"><span class="card-title">Payment Mode Split</span></div><div class="chart-box" style="height:175px"><canvas id="payModeChart"></canvas></div></div>
+        <div class="card"><div class="card-header"><span class="card-title">Weekly Collections</span></div><div class="chart-box" style="height:175px"><canvas id="weeklyChart"></canvas></div></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">Payment Ledger</span><button class="btn btn-primary" onclick="openModal('payment-modal')">+ Record Payment</button></div>
+        <div class="tbl-wrap"><table><thead><tr><th>ID</th><th>Patient</th><th>Invoice</th><th>Amount</th><th>Mode</th><th>Date</th><th>Actions</th></tr></thead><tbody id="payments-table-body"></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- ══ STAFF ══ -->
+    <div class="page" id="page-staff">
+      <div class="grid4" style="margin-bottom:18px" id="staff-kpi-row"></div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">Care Staff Directory</span><button class="btn btn-primary" onclick="openModal('staff-modal')">+ Add Staff</button></div>
+        <div class="filter-bar">
+          <div class="search-box">🔍 <input type="text" id="staff-search" placeholder="Search staff…" oninput="renderStaff()"></div>
+          <select class="filter-select" id="staff-type-filter" onchange="renderStaff()"><option value="">All Roles</option><option>Nurse</option><option>Physiotherapist</option><option>Care Attendant</option><option>Medical Companion</option></select>
+        </div>
+        <div class="tbl-wrap"><table><thead><tr><th>Staff</th><th>Role</th><th>Patients</th><th>Location</th><th>Rating</th><th>Status</th><th>Actions</th></tr></thead><tbody id="staff-table-body"></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- ══ ATTENDANCE ══ -->
+    <div class="page" id="page-attendance">
+      <div class="grid4" style="margin-bottom:18px" id="att-kpis"></div>
+      <div class="card" style="margin-bottom:18px">
+        <div class="card-header">
+          <span class="card-title">Daily Attendance — <span id="att-date-label"></span></span>
+          <div style="display:flex;gap:8px;align-items:center">
+            <input type="date" id="att-date" onchange="renderAttendance()" style="width:auto">
+            <button class="btn btn-secondary btn-sm" onclick="markAllPresent()">✓ Mark All Present</button>
+          </div>
+        </div>
+        <div style="font-size:11px;color:var(--muted);margin-bottom:10px">Tap to cycle: <b style="color:#2E7D32">P</b> Present → <b style="color:#C62828">A</b> Absent → <b style="color:#E65100">L</b> Leave</div>
+        <div class="tbl-wrap"><table><thead><tr><th>Staff</th><th>Role</th><th>Today</th><th>This Month (P/A/L)</th><th>Attendance %</th></tr></thead><tbody id="att-table-body"></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- ══ PAYROLL ══ -->
+    <div class="page" id="page-payroll">
+      <div class="grid4" style="margin-bottom:18px" id="payroll-kpis"></div>
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Monthly Payroll — <span id="payroll-month-label"></span></span>
+          <div style="display:flex;gap:8px;align-items:center">
+            <input type="month" id="payroll-month" onchange="renderPayroll()" style="width:auto">
+            <button class="btn btn-secondary btn-sm" onclick="exportCSV('payroll')">📥 Export</button>
+          </div>
+        </div>
+        <div style="font-size:11px;color:var(--muted);margin-bottom:12px">Net Pay = (Salary ÷ 30 × Days Present) − Advance. Attendance section se days aate hain.</div>
+        <div class="tbl-wrap"><table><thead><tr><th>Staff</th><th>Base Salary</th><th>Days Present</th><th>Earned</th><th>Advance</th><th>Net Pay</th><th>Status</th><th>Actions</th></tr></thead><tbody id="payroll-table-body"></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- ══ REPORTS ══ -->
+    <div class="page" id="page-reports">
+      <div class="grid2" style="margin-bottom:18px">
+        <div class="card"><div class="card-header"><span class="card-title">Revenue by Service Type</span></div><div class="chart-box"><canvas id="serviceRevenueChart"></canvas></div></div>
+        <div class="card"><div class="card-header"><span class="card-title">Patient Growth</span></div><div class="chart-box"><canvas id="patientGrowthChart"></canvas></div></div>
+      </div>
+      <div class="grid2">
+        <div class="card"><div class="card-header"><span class="card-title">Collection Efficiency</span></div><div id="collection-stats"></div></div>
+        <div class="card"><div class="card-header"><span class="card-title">Enquiry Conversion Funnel</span></div><div class="chart-box" style="height:200px"><canvas id="funnelChart"></canvas></div></div>
+      </div>
+    </div>
+
+    <!-- ══ ACTIVITY LOG ══ -->
+    <div class="page" id="page-activity">
+      <div class="card">
+        <div class="card-header"><span class="card-title">Complete Activity Log</span><span class="card-sub" id="activity-count"></span></div>
+        <div id="activity-full-list"></div>
+      </div>
+    </div>
+
+    <!-- ══ SETTINGS ══ -->
+    <div class="page" id="page-settings">
+      <div class="grid2">
+        <div class="card">
+          <div class="card-header"><span class="card-title">Organization Info</span></div>
+          <div class="form-grid">
+            <div class="form-group full"><label>Company Name</label><input type="text" id="set-org-name" value="Vedica Health Care"></div>
+            <div class="form-group"><label>GST Number</label><input type="text" id="set-gst" value="09AABCU9603R1ZP"></div>
+            <div class="form-group"><label>Phone</label><input type="tel" id="set-phone" value="+91 98765 43210"></div>
+            <div class="form-group full"><label>Address</label><textarea id="set-address">Block B, Sector 18, Noida, Uttar Pradesh – 201301</textarea></div>
+            <div class="form-group"><label>Email</label><input type="email" id="set-email" value="info@vedicahealth.in"></div>
+            <div class="form-group"><label>UPI ID</label><input type="text" id="set-upi" value="vedicahealth@hdfcbank"></div>
+          </div>
+          <div style="margin-top:14px;text-align:right"><button class="btn btn-primary" onclick="toast('Settings saved!','success');logAct('⚙️','Settings updated')">Save Changes</button></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">Service Rate Card</span></div>
+          <div class="tbl-wrap"><table><thead><tr><th>Service</th><th>Rate (₹)</th><th>Unit</th></tr></thead><tbody id="ratecard-body"></tbody></table></div>
+          <div style="margin-top:12px;text-align:right"><button class="btn btn-primary" onclick="saveRateCard()">Save Rate Card</button></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+</div><!-- /app -->
+
+<!-- ══ MODALS ══ -->
+<div class="modal-overlay" id="enquiry-modal"><div class="modal">
+  <div class="modal-head"><span class="modal-title">New Enquiry</span><button class="modal-close" onclick="closeModal('enquiry-modal')">×</button></div>
+  <div class="modal-body"><div class="form-grid">
+    <div class="form-group"><label>Name *</label><input type="text" id="e-name" placeholder="Contact person name"></div>
+    <div class="form-group"><label>Phone *</label><input type="tel" id="e-phone" placeholder="+91 …"></div>
+    <div class="form-group"><label>Interested In</label><select id="e-interest"><option>Elder Care</option><option>Post-Op Nursing</option><option>Physiotherapy</option><option>Dementia Care</option><option>Medical Companion</option><option>Nurse Visit</option></select></div>
+    <div class="form-group"><label>Source</label><select id="e-source"><option>Website</option><option>WhatsApp</option><option>Referral</option><option>Just Dial</option><option>Google</option><option>Walk-in</option></select></div>
+    <div class="form-group full"><label>Notes</label><textarea id="e-notes" placeholder="Requirement details…"></textarea></div>
+  </div></div>
+  <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal('enquiry-modal')">Cancel</button><button class="btn btn-primary" onclick="saveEnquiry()">Save Enquiry</button></div>
+</div></div>
+
+<div class="modal-overlay" id="patient-modal"><div class="modal">
+  <div class="modal-head"><span class="modal-title" id="patient-modal-title">Add New Patient</span><button class="modal-close" onclick="closeModal('patient-modal')">×</button></div>
+  <div class="modal-body"><div class="form-grid">
+    <div class="form-group"><label>Full Name *</label><input type="text" id="p-name"></div>
+    <div class="form-group"><label>Age</label><input type="number" id="p-age"></div>
+    <div class="form-group"><label>Phone *</label><input type="tel" id="p-phone"></div>
+    <div class="form-group"><label>Emergency Contact</label><input type="tel" id="p-emg"></div>
+    <div class="form-group"><label>Care Type</label><select id="p-type"><option>Elder Care</option><option>Post-Op</option><option>Physiotherapy</option><option>Dementia</option><option>Medical Companion</option></select></div>
+    <div class="form-group"><label>Assign Staff</label><select id="p-staff"></select></div>
+    <div class="form-group full"><label>Address / Location</label><input type="text" id="p-location"></div>
+    <div class="form-group"><label>Admission Date</label><input type="date" id="p-date"></div>
+    <div class="form-group"><label>Status</label><select id="p-status"><option>Active</option><option>Inactive</option><option>Discharged</option></select></div>
+    <div class="form-group full"><label>Medical Notes</label><textarea id="p-notes"></textarea></div>
+  </div></div>
+  <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal('patient-modal')">Cancel</button><button class="btn btn-primary" onclick="savePatient()">Save Patient</button></div>
+</div></div>
+
+<div class="modal-overlay" id="patient-detail-modal"><div class="modal wide">
+  <div class="modal-head"><span class="modal-title" id="pd-title">Patient Details</span><button class="modal-close" onclick="closeModal('patient-detail-modal')">×</button></div>
+  <div class="modal-body" id="pd-body"></div>
+</div></div>
+
+<div class="modal-overlay" id="service-modal"><div class="modal">
+  <div class="modal-head"><span class="modal-title">New Service</span><button class="modal-close" onclick="closeModal('service-modal')">×</button></div>
+  <div class="modal-body"><div class="form-grid">
+    <div class="form-group"><label>Patient *</label><select id="s-patient"></select></div>
+    <div class="form-group"><label>Service Type</label><select id="s-type"><option>Elder Care</option><option>Post-Op Nursing</option><option>Physiotherapy</option><option>Dementia Care</option><option>Medical Companion</option><option>Nurse Visit</option></select></div>
+    <div class="form-group"><label>Assign Staff</label><select id="s-staff"></select></div>
+    <div class="form-group"><label>Start Date</label><input type="date" id="s-start"></div>
+    <div class="form-group"><label>Rate (₹)</label><input type="number" id="s-rate"></div>
+    <div class="form-group"><label>Billing Cycle</label><select id="s-cycle"><option>Monthly</option><option>Weekly</option><option>Per Visit</option><option>Per Day</option></select></div>
+  </div></div>
+  <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal('service-modal')">Cancel</button><button class="btn btn-primary" onclick="saveService()">Create Service</button></div>
+</div></div>
+
+<div class="modal-overlay" id="claim-modal"><div class="modal">
+  <div class="modal-head"><span class="modal-title">File New Claim</span><button class="modal-close" onclick="closeModal('claim-modal')">×</button></div>
+  <div class="modal-body"><div class="form-grid">
+    <div class="form-group"><label>Patient</label><select id="cl-patient"></select></div>
+    <div class="form-group"><label>Service</label><select id="cl-service"></select></div>
+    <div class="form-group"><label>Amount (₹)</label><input type="number" id="cl-amount"></div>
+    <div class="form-group"><label>Insurance Provider</label><select id="cl-insurer"><option>Star Health</option><option>HDFC ERGO</option><option>Bajaj Allianz</option><option>New India Assurance</option><option>CGHS</option><option>ESIC</option><option>Self Pay</option></select></div>
+    <div class="form-group"><label>Submission Date</label><input type="date" id="cl-date"></div>
+    <div class="form-group"><label>Status</label><select id="cl-status"><option>Pending</option><option>Submitted</option><option>Approved</option><option>Rejected</option></select></div>
+  </div></div>
+  <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal('claim-modal')">Cancel</button><button class="btn btn-primary" onclick="saveClaim()">Submit Claim</button></div>
+</div></div>
+
+<div class="modal-overlay" id="invoice-modal"><div class="modal">
+  <div class="modal-head"><span class="modal-title">Generate Invoice</span><button class="modal-close" onclick="closeModal('invoice-modal')">×</button></div>
+  <div class="modal-body"><div class="form-grid">
+    <div class="form-group"><label>Patient</label><select id="inv-patient"></select></div>
+    <div class="form-group"><label>Service</label><select id="inv-service"></select></div>
+    <div class="form-group"><label>Amount (₹)</label><input type="number" id="inv-amount"></div>
+    <div class="form-group"><label>GST (%)</label><input type="number" id="inv-tax" value="18"></div>
+    <div class="form-group"><label>Due Date</label><input type="date" id="inv-due"></div>
+  </div></div>
+  <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal('invoice-modal')">Cancel</button><button class="btn btn-primary" onclick="saveInvoice()">Generate</button></div>
+</div></div>
+
+<div class="modal-overlay" id="payment-modal"><div class="modal">
+  <div class="modal-head"><span class="modal-title">Record Payment</span><button class="modal-close" onclick="closeModal('payment-modal')">×</button></div>
+  <div class="modal-body"><div class="form-grid">
+    <div class="form-group full"><label>Invoice</label><select id="pay-invoice" onchange="fillPayAmount()"></select></div>
+    <div class="form-group"><label>Amount (₹)</label><input type="number" id="pay-amount"></div>
+    <div class="form-group"><label>Mode</label><select id="pay-mode"><option>UPI</option><option>Bank Transfer</option><option>Cash</option><option>Cheque</option><option>Insurance</option></select></div>
+    <div class="form-group"><label>Payment Date</label><input type="date" id="pay-date"></div>
+    <div class="form-group"><label>Reference No.</label><input type="text" id="pay-ref" placeholder="UTR / Txn ID"></div>
+    <div class="form-group full" id="pay-balance-info" style="font-size:12px;color:var(--muted)"></div>
+  </div></div>
+  <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal('payment-modal')">Cancel</button><button class="btn btn-primary" onclick="savePayment()">Record Payment</button></div>
+</div></div>
+
+<div class="modal-overlay" id="staff-modal"><div class="modal">
+  <div class="modal-head"><span class="modal-title">Add Care Staff</span><button class="modal-close" onclick="closeModal('staff-modal')">×</button></div>
+  <div class="modal-body"><div class="form-grid">
+    <div class="form-group"><label>Full Name *</label><input type="text" id="st-name"></div>
+    <div class="form-group"><label>Role</label><select id="st-role"><option>Nurse</option><option>Physiotherapist</option><option>Care Attendant</option><option>Medical Companion</option></select></div>
+    <div class="form-group"><label>Phone</label><input type="tel" id="st-phone"></div>
+    <div class="form-group"><label>Location</label><input type="text" id="st-location"></div>
+    <div class="form-group"><label>Experience (yrs)</label><input type="number" id="st-exp"></div>
+    <div class="form-group"><label>Monthly Salary (₹)</label><input type="number" id="st-salary"></div>
+    <div class="form-group full"><label>Certifications</label><input type="text" id="st-cert"></div>
+  </div></div>
+  <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal('staff-modal')">Cancel</button><button class="btn btn-primary" onclick="saveStaff()">Add Staff</button></div>
+</div></div>
+
+<div class="modal-overlay" id="advance-modal"><div class="modal">
+  <div class="modal-head"><span class="modal-title">Record Advance</span><button class="modal-close" onclick="closeModal('advance-modal')">×</button></div>
+  <div class="modal-body"><div class="form-grid">
+    <div class="form-group full"><label>Staff</label><input type="text" id="adv-staff-name" disabled></div>
+    <div class="form-group full"><label>Advance Amount (₹)</label><input type="number" id="adv-amount" placeholder="5000"></div>
+  </div></div>
+  <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal('advance-modal')">Cancel</button><button class="btn btn-primary" onclick="saveAdvance()">Save Advance</button></div>
+</div></div>
+
+<!-- ══ PRINT AREA ══ -->
+<div id="print-area"></div>
+<div id="toast-container"></div>
+
+<script>
+// ═══════════ DATA ═══════════
+const avatarColors=['#0D4C5C','#E8634A','#A8C5A0','#D4A843','#1A6B7E','#7B3F00','#5C4E8C','#B5451B'];
+const TODAY = new Date().toISOString().split('T')[0];
+const THIS_MONTH = TODAY.slice(0,7);
+
+let patients=[
+ {id:'VHC-P001',name:'Rajesh Sharma',age:72,phone:'+919810011001',emg:'+919810022001',type:'Elder Care',staff:'STF-001',location:'Sector 44, Noida',since:'2026-01-10',status:'Active',notes:'Diabetic, insulin monitoring twice daily'},
+ {id:'VHC-P002',name:'Priya Mehta',age:58,phone:'+919820022002',emg:'+919820033002',type:'Physiotherapy',staff:'STF-003',location:'Vasant Kunj, Delhi',since:'2026-02-15',status:'Active',notes:'Post knee replacement, physio 3x/week'},
+ {id:'VHC-P003',name:'Anita Verma',age:80,phone:'+919830033003',emg:'+919830044003',type:'Elder Care',staff:'STF-004',location:'Sector 62, Noida',since:'2025-11-05',status:'Active',notes:'Hypertensive, mild dementia'},
+ {id:'VHC-P004',name:'Suresh Kumar',age:65,phone:'+919840044004',emg:'+919840055004',type:'Post-Op',staff:'STF-002',location:'Lajpat Nagar, Delhi',since:'2026-04-20',status:'Active',notes:'Post cardiac bypass surgery'},
+ {id:'VHC-P005',name:'Meena Kapoor',age:70,phone:'+919850055005',emg:'+919850066005',type:'Medical Companion',staff:'STF-005',location:'Sector 14, Gurgaon',since:'2026-03-01',status:'Active',notes:'Hospital accompaniment for chemo'},
+ {id:'VHC-P006',name:'Dinesh Tripathi',age:75,phone:'+919860066006',emg:'+919860077006',type:'Dementia',staff:'STF-001',location:'Indirapuram, Ghaziabad',since:'2025-12-10',status:'Active',notes:'Stage 2 Alzheimer, 24hr supervision'},
+ {id:'VHC-P007',name:'Kavita Rao',age:67,phone:'+919870077007',emg:'+919870088007',type:'Elder Care',staff:'STF-004',location:'Greater Noida',since:'2026-01-25',status:'Active',notes:'Arthritis, mobility assistance'},
+ {id:'VHC-P008',name:'Mahesh Gupta',age:60,phone:'+919880088008',emg:'+919880099008',type:'Physiotherapy',staff:'STF-003',location:'Rohini, Delhi',since:'2026-05-10',status:'Inactive',notes:'Disc herniation, physio on hold'},
+ {id:'VHC-P009',name:'Sarla Pandey',age:78,phone:'+919890099009',emg:'+919890000009',type:'Elder Care',staff:'STF-002',location:'Pitampura, Delhi',since:'2025-10-01',status:'Active',notes:'Osteoporosis, daily nurse visit'},
+ {id:'VHC-P010',name:'Ravi Tiwari',age:55,phone:'+919710010010',emg:'+919710020010',type:'Post-Op',staff:'STF-005',location:'Mayur Vihar, Delhi',since:'2026-06-01',status:'Active',notes:'Appendectomy recovery'},
+];
+
+let staff=[
+ {id:'STF-001',name:'Sunita Devi',role:'Nurse',phone:'+919910001001',location:'Noida',exp:8,salary:28000,rating:4.9,status:'Active',cert:'B.Sc Nursing, ICU Trained'},
+ {id:'STF-002',name:'Priya Nair',role:'Nurse',phone:'+919920002002',location:'Delhi',exp:5,salary:25000,rating:4.7,status:'Active',cert:'GNM, Dialysis Trained'},
+ {id:'STF-003',name:'Ramesh Kumar',role:'Physiotherapist',phone:'+919930003003',location:'Noida',exp:6,salary:30000,rating:4.8,status:'Active',cert:'BPT, Sports Physio'},
+ {id:'STF-004',name:'Anjali Singh',role:'Care Attendant',phone:'+919940004004',location:'Noida',exp:3,salary:18000,rating:4.6,status:'Active',cert:'CNA, First Aid'},
+ {id:'STF-005',name:'Mohan Yadav',role:'Medical Companion',phone:'+919950005005',location:'Delhi',exp:4,salary:20000,rating:4.5,status:'Active',cert:'First Aid, Driving License'},
+ {id:'STF-006',name:'Geeta Sharma',role:'Nurse',phone:'+919960006006',location:'Gurgaon',exp:10,salary:32000,rating:4.9,status:'Active',cert:'M.Sc Nursing, ICU, CCU'},
+];
+
+let services=[
+ {id:'SVC-001',patientId:'VHC-P001',staffId:'STF-001',type:'Elder Care',start:'2026-01-10',rate:22000,cycle:'Monthly',status:'Active'},
+ {id:'SVC-002',patientId:'VHC-P002',staffId:'STF-003',type:'Physiotherapy',start:'2026-02-15',rate:8400,cycle:'Weekly',status:'Active'},
+ {id:'SVC-003',patientId:'VHC-P003',staffId:'STF-004',type:'Elder Care',start:'2025-11-05',rate:22000,cycle:'Monthly',status:'Active'},
+ {id:'SVC-004',patientId:'VHC-P004',staffId:'STF-002',type:'Post-Op Nursing',start:'2026-04-20',rate:31000,cycle:'Monthly',status:'Active'},
+ {id:'SVC-005',patientId:'VHC-P005',staffId:'STF-005',type:'Medical Companion',start:'2026-03-01',rate:8500,cycle:'Per Visit',status:'Active'},
+ {id:'SVC-006',patientId:'VHC-P006',staffId:'STF-001',type:'Dementia Care',start:'2025-12-10',rate:28000,cycle:'Monthly',status:'Active'},
+ {id:'SVC-007',patientId:'VHC-P007',staffId:'STF-004',type:'Elder Care',start:'2026-01-25',rate:22000,cycle:'Monthly',status:'Active'},
+ {id:'SVC-008',patientId:'VHC-P009',staffId:'STF-002',type:'Nurse Visit',start:'2025-10-01',rate:18500,cycle:'Per Day',status:'Active'},
+ {id:'SVC-009',patientId:'VHC-P010',staffId:'STF-005',type:'Post-Op Nursing',start:'2026-06-01',rate:31000,cycle:'Monthly',status:'Active'},
+];
+
+let claims=[
+ {id:'CLM-001',patientId:'VHC-P001',serviceId:'SVC-001',amount:22000,insurer:'Star Health',submitted:'2026-06-01',status:'Approved'},
+ {id:'CLM-002',patientId:'VHC-P002',serviceId:'SVC-002',amount:8400,insurer:'HDFC ERGO',submitted:'2026-06-05',status:'Submitted'},
+ {id:'CLM-003',patientId:'VHC-P003',serviceId:'SVC-003',amount:22000,insurer:'CGHS',submitted:'2026-05-30',status:'Approved'},
+ {id:'CLM-004',patientId:'VHC-P004',serviceId:'SVC-004',amount:31000,insurer:'Bajaj Allianz',submitted:'2026-06-10',status:'Pending'},
+ {id:'CLM-005',patientId:'VHC-P005',serviceId:'SVC-005',amount:8500,insurer:'Self Pay',submitted:'2026-06-08',status:'Approved'},
+ {id:'CLM-006',patientId:'VHC-P006',serviceId:'SVC-006',amount:28000,insurer:'New India Assurance',submitted:'2026-05-15',status:'Rejected'},
+ {id:'CLM-007',patientId:'VHC-P007',serviceId:'SVC-007',amount:22000,insurer:'ESIC',submitted:'2026-06-12',status:'Submitted'},
+ {id:'CLM-008',patientId:'VHC-P009',serviceId:'SVC-008',amount:18500,insurer:'Star Health',submitted:'2026-06-15',status:'Pending'},
+];
+
+let invoices=[
+ {id:'VHC-INV-001',patientId:'VHC-P001',serviceId:'SVC-001',amount:22000,tax:18,due:'2026-06-15',status:'Paid'},
+ {id:'VHC-INV-002',patientId:'VHC-P002',serviceId:'SVC-002',amount:4200,tax:18,due:'2026-07-25',status:'Pending'},
+ {id:'VHC-INV-003',patientId:'VHC-P003',serviceId:'SVC-003',amount:22000,tax:18,due:'2026-06-10',status:'Paid'},
+ {id:'VHC-INV-004',patientId:'VHC-P004',serviceId:'SVC-004',amount:31000,tax:18,due:'2026-05-30',status:'Overdue'},
+ {id:'VHC-INV-005',patientId:'VHC-P005',serviceId:'SVC-005',amount:8500,tax:18,due:'2026-07-28',status:'Pending'},
+ {id:'VHC-INV-006',patientId:'VHC-P006',serviceId:'SVC-006',amount:28000,tax:18,due:'2026-05-15',status:'Overdue'},
+ {id:'VHC-INV-007',patientId:'VHC-P007',serviceId:'SVC-007',amount:22000,tax:18,due:'2026-06-20',status:'Paid'},
+ {id:'VHC-INV-008',patientId:'VHC-P009',serviceId:'SVC-008',amount:18500,tax:18,due:'2026-07-30',status:'Pending'},
+ {id:'VHC-INV-009',patientId:'VHC-P010',serviceId:'SVC-009',amount:31000,tax:18,due:'2026-07-05',status:'Pending'},
+];
+
+let payments=[
+ {id:'PAY-001',patientId:'VHC-P001',invoiceId:'VHC-INV-001',amount:25960,mode:'Bank Transfer',date:'2026-06-14',ref:'HDFC2026061401'},
+ {id:'PAY-002',patientId:'VHC-P003',invoiceId:'VHC-INV-003',amount:25960,mode:'UPI',date:'2026-06-09',ref:'UPI2026060901'},
+ {id:'PAY-003',patientId:'VHC-P007',invoiceId:'VHC-INV-007',amount:25960,mode:'Cheque',date:'2026-06-19',ref:'CHQ-004521'},
+ {id:'PAY-004',patientId:'VHC-P005',invoiceId:'VHC-INV-005',amount:4000,mode:'Cash',date:'2026-06-20',ref:'CASH-011'},
+];
+
+let enquiries=[
+ {id:'ENQ-001',name:'Vikas Malhotra',phone:'+919811100011',interest:'Elder Care',source:'Google',date:'2026-06-28',status:'New',notes:'Father needs elder care in Sector 50 Noida'},
+ {id:'ENQ-002',name:'Shalini Gupta',phone:'+919822200022',interest:'Post-Op Nursing',source:'Referral',date:'2026-06-27',status:'Contacted',notes:'Mother discharged after hip surgery'},
+ {id:'ENQ-003',name:'Rohan Khanna',phone:'+919833300033',interest:'Physiotherapy',source:'Website',date:'2026-06-25',status:'Contacted',notes:'Back pain physiotherapy at home, Indirapuram'},
+ {id:'ENQ-004',name:'Farhan Ali',phone:'+919844400044',interest:'Nurse Visit',source:'Just Dial',date:'2026-06-22',status:'Converted',notes:'Daily injection at home — converted to patient'},
+ {id:'ENQ-005',name:'Neha Saxena',phone:'+919855500055',interest:'Dementia Care',source:'WhatsApp',date:'2026-06-20',status:'Lost',notes:'Budget mismatch, went with local attendant'},
+ {id:'ENQ-006',name:'Amit Chaudhary',phone:'+919866600066',interest:'Elder Care',source:'Referral',date:'2026-06-30',status:'New',notes:'Both parents, 24hr care needed in Ghaziabad'},
+];
+
+// attendance = { 'YYYY-MM-DD': { 'STF-001':'P'|'A'|'L' } }
+let attendance={};
+// Seed current month attendance (working days so far)
+(function(){
+  const now=new Date();
+  for(let d=1; d<=now.getDate(); d++){
+    const ds=`${THIS_MONTH}-${String(d).padStart(2,'0')}`;
+    if(ds===TODAY) continue;
+    attendance[ds]={};
+    staff.forEach((s,i)=>{
+      const r=Math.random();
+      attendance[ds][s.id]= r<0.88?'P':(r<0.95?'A':'L');
+    });
+  }
+})();
+
+let advances={}; // { 'YYYY-MM': {staffId: amount} }
+advances[THIS_MONTH]={'STF-004':3000,'STF-005':5000};
+let payrollPaid={}; // { 'YYYY-MM': {staffId:true} }
+
+let rateCard=[
+ {service:'Elder Care',rate:22000,unit:'month'},
+ {service:'Nurse Visit (24hr)',rate:18500,unit:'day'},
+ {service:'Physiotherapy',rate:2100,unit:'session'},
+ {service:'Post-Op Nursing',rate:31000,unit:'month'},
+ {service:'Dementia Care',rate:28000,unit:'month'},
+ {service:'Medical Companion',rate:8500,unit:'visit'},
+];
+
+let activityLog=[
+ {icon:'👤',text:'Patient Ravi Tiwari registered',time:'2026-06-01 10:22'},
+ {icon:'💰',text:'Payment ₹25,960 received from Kavita Rao (Cheque)',time:'2026-06-19 15:40'},
+ {icon:'📋',text:'Claim CLM-006 rejected by New India Assurance',time:'2026-05-18 11:05'},
+ {icon:'📞',text:'New enquiry from Amit Chaudhary (Referral)',time:'2026-06-30 09:12'},
+];
+
+// ═══════════ HELPERS ═══════════
+const $=id=>document.getElementById(id);
+const getPatient=id=>patients.find(p=>p.id===id);
+const getStaffM=id=>staff.find(s=>s.id===id);
+const getService=id=>services.find(s=>s.id===id);
+const fmt=n=>'₹'+Math.round(n||0).toLocaleString('en-IN');
+const initials=n=>n.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+const aColor=n=>avatarColors[n.charCodeAt(0)%avatarColors.length];
+const badge=s=>({Paid:'b-paid',Partial:'b-partial',Pending:'b-pending',Overdue:'b-overdue',Active:'b-active',Inactive:'b-inactive',Discharged:'b-inactive',Submitted:'b-submitted',Approved:'b-approved',Rejected:'b-rejected',New:'b-new',Contacted:'b-contacted',Converted:'b-converted',Lost:'b-lost'}[s]||'b-pending');
+const invTotal=i=>Math.round(i.amount*(1+i.tax/100));
+const invPaid=i=>payments.filter(p=>p.invoiceId===i.id).reduce((a,p)=>a+p.amount,0);
+const invBalance=i=>Math.max(0,invTotal(i)-invPaid(i));
+function nextId(prefix,arr){let mx=0;arr.forEach(x=>{const n=parseInt(String(x.id).replace(/\D/g,'').slice(-3));if(n>mx)mx=n});return prefix+String(mx+1).padStart(3,'0')}
+function pCell(pid){const p=getPatient(pid)||{name:pid,id:pid};return `<div class="patient-cell"><div class="avatar" style="background:${aColor(p.name)}">${initials(p.name)}</div><div><div class="p-name" onclick="openPatientDetail('${p.id}')">${p.name}</div><div class="p-id">${p.id}</div></div></div>`}
+function logAct(icon,text){activityLog.unshift({icon,text,time:new Date().toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})});renderDashActivity()}
+function toast(m,t=''){const el=document.createElement('div');el.className='toast '+t;el.textContent=m;$('toast-container').appendChild(el);setTimeout(()=>el.remove(),3200)}
+function openModal(id){populateSelects();document.querySelectorAll('#'+id+' input[type=date]').forEach(d=>{if(!d.value)d.value=TODAY});$(id).classList.add('open')}
+function closeModal(id){$(id).classList.remove('open')}
+document.addEventListener('click',e=>{if(e.target.classList&&e.target.classList.contains('modal-overlay'))e.target.classList.remove('open')});
+
+// AUTO-OVERDUE detection
+function refreshOverdue(){
+  invoices.forEach(i=>{
+    const bal=invBalance(i);
+    if(bal<=0){i.status='Paid';return}
+    if(invPaid(i)>0){i.status = i.due<TODAY?'Overdue':'Partial';return}
+    i.status = i.due<TODAY?'Overdue':'Pending';
+  });
+}
+
+// ═══════════ LOGIN ═══════════
+function doLogin(){
+  const u=$('login-user').value.trim(),p=$('login-pass').value.trim();
+  if(u==='admin'&&p==='admin123'){
+    $('login-screen').style.display='none';$('app').style.display='block';
+    initApp();toast('Welcome back, Admin Kapoor! 🌿','success');
+  } else {$('login-err').style.display='block'}
+}
+function doLogout(){$('app').style.display='none';$('login-screen').style.display='flex';$('login-err').style.display='none'}
+
+// ═══════════ NAVIGATION ═══════════
+const pageMeta={
+ dashboard:{t:'Dashboard',s:'Noida & Delhi NCR Operations',b:'+ New Patient',f:()=>openPatientModal()},
+ enquiries:{t:'Enquiries & Leads',s:'Convert enquiries into patients',b:'+ New Enquiry',f:()=>openModal('enquiry-modal')},
+ patients:{t:'Patient Registry',s:'Manage all registered patients',b:'+ Add Patient',f:()=>openPatientModal()},
+ services:{t:'Service Management',s:'Track active care services',b:'+ New Service',f:()=>openModal('service-modal')},
+ claims:{t:'Claims Management',s:'Insurance & billing claims',b:'+ File Claim',f:()=>openModal('claim-modal')},
+ billing:{t:'Billing & Invoices',s:'GST invoices and tracking',b:'+ Generate Invoice',f:()=>openModal('invoice-modal')},
+ payments:{t:'Payment Ledger',s:'Collections and receipts',b:'+ Record Payment',f:()=>openModal('payment-modal')},
+ staff:{t:'Care Staff Directory',s:'Team management',b:'+ Add Staff',f:()=>openModal('staff-modal')},
+ attendance:{t:'Staff Attendance',s:'Daily duty tracking',b:'✓ Mark All Present',f:()=>markAllPresent()},
+ payroll:{t:'Payroll',s:'Attendance-linked monthly salary',b:'📥 Export Payroll',f:()=>exportCSV('payroll')},
+ reports:{t:'Reports & Analytics',s:'Business intelligence',b:'📥 Export Report',f:()=>{toast('Report exported!','success')}},
+ activity:{t:'Activity Log',s:'Complete audit trail',b:'Refresh',f:()=>renderActivityFull()},
+ settings:{t:'Settings',s:'System configuration',b:'Save All',f:()=>toast('All settings saved!','success')},
+};
+function nav(page,el){
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  if(el)el.classList.add('active');
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  $('page-'+page).classList.add('active');
+  const m=pageMeta[page];$('page-title').textContent=m.t;$('page-sub').textContent=m.s;
+  const btn=$('top-action-btn');btn.textContent=m.b;btn.onclick=m.f;
+  if(page==='dashboard'){renderDashboard()}
+  if(page==='reports'){setTimeout(initReportCharts,80);renderReportStats()}
+  if(page==='payments'){renderPaymentsKpi();renderPayments();setTimeout(initPaymentCharts,80)}
+  if(page==='attendance'){renderAttendance()}
+  if(page==='payroll'){renderPayroll()}
+  if(page==='activity'){renderActivityFull()}
+}
+function navTo(page){const el=document.querySelector(`.nav-item[data-page="${page}"]`);nav(page,el)}
+
+// ═══════════ GLOBAL SEARCH ═══════════
+function globalSearch(){
+  const q=$('gsearch-input').value.trim().toLowerCase();
+  const box=$('gsearch-results');
+  if(q.length<2){box.style.display='none';return}
+  let results=[];
+  patients.filter(p=>p.name.toLowerCase().includes(q)||p.id.toLowerCase().includes(q)||p.phone.includes(q)).slice(0,4).forEach(p=>results.push({type:'Patient',label:p.name+' · '+p.id,act:`openPatientDetail('${p.id}')`}));
+  invoices.filter(i=>i.id.toLowerCase().includes(q)||(getPatient(i.patientId)||{}).name?.toLowerCase().includes(q)).slice(0,3).forEach(i=>results.push({type:'Invoice',label:i.id+' · '+fmt(invTotal(i)),act:`navTo('billing')`}));
+  claims.filter(c=>c.id.toLowerCase().includes(q)||c.insurer.toLowerCase().includes(q)).slice(0,3).forEach(c=>results.push({type:'Claim',label:c.id+' · '+c.insurer,act:`navTo('claims')`}));
+  staff.filter(s=>s.name.toLowerCase().includes(q)||s.role.toLowerCase().includes(q)).slice(0,3).forEach(s=>results.push({type:'Staff',label:s.name+' · '+s.role,act:`navTo('staff')`}));
+  enquiries.filter(e=>e.name.toLowerCase().includes(q)).slice(0,3).forEach(e=>results.push({type:'Enquiry',label:e.name+' · '+e.status,act:`navTo('enquiries')`}));
+  box.innerHTML=results.length?results.map(r=>`<div class="gsr-item" onmousedown="${r.act};document.getElementById('gsearch-results').style.display='none';document.getElementById('gsearch-input').value=''"><span class="gsr-type">${r.type}</span>${r.label}</div>`).join(''):'<div class="gsr-item" style="color:var(--muted)">No results found</div>';
+  box.style.display='block';
+}
+
+// ═══════════ DASHBOARD ═══════════
+function renderDashboard(){
+  refreshOverdue();
+  // Alerts
+  const overdueInv=invoices.filter(i=>i.status==='Overdue');
+  const overdueAmt=overdueInv.reduce((a,i)=>a+invBalance(i),0);
+  const pendClaims=claims.filter(c=>c.status==='Pending'||c.status==='Submitted').length;
+  const newEnq=enquiries.filter(e=>e.status==='New').length;
+  const collected=invoices.reduce((a,i)=>a+invPaid(i),0);
+  const totalBilled=invoices.reduce((a,i)=>a+invTotal(i),0);
+  const rate=totalBilled?Math.round(collected/totalBilled*100):0;
+  $('dash-alerts').innerHTML=`
+    <div class="alert-chip a-warn">⚠️ ${pendClaims} claims awaiting insurance response</div>
+    <div class="alert-chip a-error">🔴 ${overdueInv.length} overdue invoices — ${fmt(overdueAmt)} at risk</div>
+    <div class="alert-chip a-ok">✅ ${rate}% collection rate</div>
+    <div class="alert-chip a-info">📞 ${newEnq} new enquiries to contact</div>`;
+  // Pipeline
+  const steps=[
+    ['📞','Enquiry',enquiries.length,'done'],['📝','Registered',patients.length,'done'],
+    ['👩‍⚕️','Care Assigned',patients.filter(p=>p.staff).length,'done'],
+    ['🏠','Service Active',services.filter(s=>s.status==='Active').length,'running'],
+    ['📋','Claim Filed',claims.length,'running'],
+    ['💳','Invoiced',invoices.length,'wait'],
+    ['✅','Collected',invoices.filter(i=>i.status==='Paid').length,'wait']];
+  $('dash-pipeline').innerHTML=steps.map(s=>`<div class="p-step"><div class="p-dot ${s[3]}">${s[0]}</div><div class="p-lbl">${s[1]}</div><div class="p-cnt">${s[2]}</div></div>`).join('');
+  // KPIs
+  const pendAmt=invoices.filter(i=>i.status==='Pending'||i.status==='Partial').reduce((a,i)=>a+invBalance(i),0);
+  $('dash-kpis').innerHTML=`
+    <div class="kpi-card"><div class="kpi-bar" style="background:var(--coral)"></div><div class="kpi-label">Total Collected</div><div class="kpi-value" style="font-size:22px">${fmt(collected)}</div><div class="kpi-delta up">↑ ${invoices.filter(i=>i.status==='Paid').length} invoices cleared</div></div>
+    <div class="kpi-card"><div class="kpi-bar" style="background:var(--teal)"></div><div class="kpi-label">Active Patients</div><div class="kpi-value">${patients.filter(p=>p.status==='Active').length}<span class="kpi-unit">patients</span></div><div class="kpi-delta up">↑ ${enquiries.filter(e=>e.status==='Converted').length} converted from enquiry</div></div>
+    <div class="kpi-card"><div class="kpi-bar" style="background:var(--sage)"></div><div class="kpi-label">Collection Rate</div><div class="kpi-value">${rate}<span class="kpi-unit">%</span></div><div class="kpi-delta ${rate>=80?'up':'down'}">${rate>=80?'↑ On target':'↓ Below 80% target'}</div></div>
+    <div class="kpi-card"><div class="kpi-bar" style="background:var(--gold)"></div><div class="kpi-label">Outstanding</div><div class="kpi-value" style="font-size:22px">${fmt(pendAmt+overdueAmt)}</div><div class="kpi-delta down">↓ ${fmt(overdueAmt)} overdue</div></div>`;
+  // Recent claims
+  $('dash-claims-body').innerHTML=claims.slice(-5).reverse().map(c=>`<tr><td>${pCell(c.patientId)}</td><td style="font-size:11.5px;color:var(--muted)">${(getService(c.serviceId)||{}).type||'—'}</td><td style="font-weight:700">${fmt(c.amount)}</td><td><span class="badge ${badge(c.status)}">${c.status}</span></td></tr>`).join('');
+  // Legend + donut
+  const paidA=invoices.filter(i=>i.status==='Paid').reduce((a,i)=>a+invTotal(i),0);
+  const partA=invoices.filter(i=>i.status==='Partial').reduce((a,i)=>a+invPaid(i),0);
+  const pendA=invoices.filter(i=>i.status==='Pending').reduce((a,i)=>a+invBalance(i),0);
+  const ovdA=overdueAmt;
+  $('donut-pct').textContent=rate+'%';
+  $('collection-legend').innerHTML=`
+    <div class="legend-item"><div class="legend-left"><div class="legend-dot" style="background:#0D4C5C"></div><div class="legend-label">Paid</div></div><div class="legend-value" style="color:#0D4C5C">${fmt(paidA)}</div></div>
+    <div class="legend-item"><div class="legend-left"><div class="legend-dot" style="background:#7E57C2"></div><div class="legend-label">Partial</div></div><div class="legend-value" style="color:#7E57C2">${fmt(partA)}</div></div>
+    <div class="legend-item"><div class="legend-left"><div class="legend-dot" style="background:#E8634A"></div><div class="legend-label">Pending</div></div><div class="legend-value" style="color:#E8634A">${fmt(pendA)}</div></div>
+    <div class="legend-item"><div class="legend-left"><div class="legend-dot" style="background:#D4A843"></div><div class="legend-label">Overdue</div></div><div class="legend-value" style="color:#D4A843">${fmt(ovdA)}</div></div>`;
+  drawDonut([paidA,partA,pendA,ovdA]);
+  renderDashActivity();
+  // Aging buckets
+  const buckets={'0-15 Days':0,'16-30 Days':0,'31-60 Days':0,'60+ Days':0};
+  invoices.filter(i=>invBalance(i)>0).forEach(i=>{
+    const days=Math.floor((new Date(TODAY)-new Date(i.due))/86400000);
+    if(days<=0)return;
+    if(days<=15)buckets['0-15 Days']+=invBalance(i);
+    else if(days<=30)buckets['16-30 Days']+=invBalance(i);
+    else if(days<=60)buckets['31-60 Days']+=invBalance(i);
+    else buckets['60+ Days']+=invBalance(i);
+  });
+  const bColors=['#A8C5A0','#D4A843','#E8634A','#C62828'];
+  $('dash-aging').innerHTML=Object.entries(buckets).map(([k,v],i)=>`<div class="aging-bucket" style="border-left:4px solid ${bColors[i]}"><div class="aging-amt" style="color:${bColors[i]}">${fmt(v)}</div><div class="aging-lbl">${k}</div></div>`).join('');
+  setTimeout(initDashRevChart,60);
+}
+function renderDashActivity(){
+  if(!$('dash-activity'))return;
+  $('dash-activity').innerHTML=activityLog.slice(0,6).map(a=>`<div class="tl-item"><div class="tl-icon" style="background:var(--teal-light)">${a.icon}</div><div><div class="tl-text">${a.text}</div><div class="tl-time">${a.time}</div></div></div>`).join('');
+}
+
+// ═══════════ CHARTS ═══════════
+let charts={};
+function killChart(k){if(charts[k]){charts[k].destroy();delete charts[k]}}
+function drawDonut(data){
+  killChart('donut');
+  charts['donut']=new Chart($('donutChart'),{type:'doughnut',data:{labels:['Paid','Partial','Pending','Overdue'],datasets:[{data,backgroundColor:['#0D4C5C','#7E57C2','#E8634A','#D4A843'],borderWidth:3,borderColor:'#fff'}]},options:{plugins:{legend:{display:false}},cutout:'70%'}});
+}
+function initDashRevChart(){
+  killChart('rev');
+  charts['rev']=new Chart($('revenueChart'),{type:'line',data:{labels:['Feb','Mar','Apr','May','Jun','Jul'],datasets:[
+    {label:'Billed (₹K)',data:[92,105,118,128,152,168],borderColor:'#0D4C5C',backgroundColor:'rgba(13,76,92,.08)',fill:true,tension:.4,pointRadius:4},
+    {label:'Collected (₹K)',data:[80,96,104,112,131,142],borderColor:'#E8634A',backgroundColor:'rgba(232,99,74,.05)',fill:true,tension:.4,pointRadius:4}]},
+    options:{plugins:{legend:{labels:{font:{family:'Inter',size:11}}}},scales:{y:{grid:{color:'#f0f5f6'},ticks:{font:{size:10.5},callback:v=>'₹'+v+'K'}},x:{grid:{display:false},ticks:{font:{size:10.5}}}}}});
+}
+function initPaymentCharts(){
+  killChart('paymode');
+  const modes={};payments.forEach(p=>modes[p.mode]=(modes[p.mode]||0)+p.amount);
+  const keys=Object.keys(modes);
+  charts['paymode']=new Chart($('payModeChart'),{type:'pie',data:{labels:keys,datasets:[{data:keys.map(k=>modes[k]),backgroundColor:['#0D4C5C','#E8634A','#A8C5A0','#D4A843','#1A6B7E'],borderWidth:2,borderColor:'#fff'}]},options:{plugins:{legend:{labels:{font:{size:10.5}}}}}});
+  killChart('weekly');
+  charts['weekly']=new Chart($('weeklyChart'),{type:'bar',data:{labels:['W1','W2','W3','W4'],datasets:[{data:[98000,145000,112000,168000],backgroundColor:'#0D4C5C',borderRadius:6}]},options:{plugins:{legend:{display:false}},scales:{y:{ticks:{font:{size:10.5},callback:v=>'₹'+(v/1000)+'K'}},x:{grid:{display:false}}}}});
+}
+function initReportCharts(){
+  killChart('svcrev');
+  const byType={};invoices.forEach(i=>{const t=(getService(i.serviceId)||{}).type||'Other';byType[t]=(byType[t]||0)+i.amount});
+  const tk=Object.keys(byType);
+  charts['svcrev']=new Chart($('serviceRevenueChart'),{type:'bar',data:{labels:tk,datasets:[{data:tk.map(k=>byType[k]),backgroundColor:['#0D4C5C','#E8634A','#A8C5A0','#D4A843','#1A6B7E','#7B3F00'],borderRadius:6}]},options:{indexAxis:'y',plugins:{legend:{display:false}},scales:{x:{ticks:{font:{size:10.5},callback:v=>'₹'+(v/1000)+'K'}},y:{grid:{display:false},ticks:{font:{size:10.5}}}}}});
+  killChart('patgrowth');
+  charts['patgrowth']=new Chart($('patientGrowthChart'),{type:'line',data:{labels:['Feb','Mar','Apr','May','Jun','Jul'],datasets:[{data:[5,6,7,8,9,10],borderColor:'#E8634A',backgroundColor:'rgba(232,99,74,.1)',fill:true,tension:.4,pointRadius:4}]},options:{plugins:{legend:{display:false}},scales:{y:{ticks:{font:{size:10.5},stepSize:2}},x:{grid:{display:false}}}}});
+  killChart('funnel');
+  const enqTotal=enquiries.length,contacted=enquiries.filter(e=>e.status!=='New').length,converted=enquiries.filter(e=>e.status==='Converted').length;
+  charts['funnel']=new Chart($('funnelChart'),{type:'bar',data:{labels:['Enquiries','Contacted','Converted'],datasets:[{data:[enqTotal,contacted,converted],backgroundColor:['#1A6B7E','#D4A843','#2E7D32'],borderRadius:6}]},options:{plugins:{legend:{display:false}},scales:{y:{ticks:{stepSize:1,font:{size:10.5}}},x:{grid:{display:false}}}}});
+}
+function renderReportStats(){
+  refreshOverdue();
+  const total=invoices.reduce((a,i)=>a+invTotal(i),0);
+  const coll=invoices.reduce((a,i)=>a+invPaid(i),0);
+  const rate=total?(coll/total*100).toFixed(1):0;
+  $('collection-stats').innerHTML=`
+    <div style="padding:11px 0;border-bottom:1px solid var(--border)"><div class="detail-label">Total Billed (incl. GST)</div><div style="font-size:21px;font-family:'Playfair Display',serif;font-weight:700;color:var(--teal)">${fmt(total)}</div></div>
+    <div style="padding:11px 0;border-bottom:1px solid var(--border)"><div class="detail-label">Total Collected</div><div style="font-size:21px;font-family:'Playfair Display',serif;font-weight:700;color:#2E7D32">${fmt(coll)}</div></div>
+    <div style="padding:11px 0;border-bottom:1px solid var(--border)"><div class="detail-label">Collection Rate</div><div style="font-size:21px;font-family:'Playfair Display',serif;font-weight:700;color:var(--teal)">${rate}%</div><div class="prog-bar-wrap"><div class="prog-bar" style="width:${rate}%"></div></div></div>
+    <div style="padding:11px 0"><div class="detail-label">Outstanding</div><div style="font-size:21px;font-family:'Playfair Display',serif;font-weight:700;color:#E65100">${fmt(total-coll)}</div></div>`;
+}
+
+// ═══════════ ENQUIRIES ═══════════
+function renderEnquiries(){
+  const q=($('enq-search')?.value||'').toLowerCase();
+  const sf=$('enq-status-filter')?.value||'', srcf=$('enq-source-filter')?.value||'';
+  const list=enquiries.filter(e=>(!q||e.name.toLowerCase().includes(q)||e.phone.includes(q))&&(!sf||e.status===sf)&&(!srcf||e.source===srcf));
+  $('enq-count').textContent=`(${list.length})`;
+  $('enq-badge').textContent=enquiries.filter(e=>e.status==='New').length;
+  const tot=enquiries.length,conv=enquiries.filter(e=>e.status==='Converted').length;
+  $('enq-kpis').innerHTML=`
+    <div class="kpi-card"><div class="kpi-bar" style="background:var(--teal)"></div><div class="kpi-label">Total Enquiries</div><div class="kpi-value">${tot}</div></div>
+    <div class="kpi-card"><div class="kpi-bar" style="background:#1E88E5"></div><div class="kpi-label">New / To Contact</div><div class="kpi-value">${enquiries.filter(e=>e.status==='New').length}</div></div>
+    <div class="kpi-card"><div class="kpi-bar" style="background:var(--sage)"></div><div class="kpi-label">Converted</div><div class="kpi-value">${conv}</div><div class="kpi-delta up">↑ ${tot?Math.round(conv/tot*100):0}% conversion</div></div>
+    <div class="kpi-card"><div class="kpi-bar" style="background:var(--gold)"></div><div class="kpi-label">Lost</div><div class="kpi-value">${enquiries.filter(e=>e.status==='Lost').length}</div></div>`;
+  $('enq-table-body').innerHTML=list.length?list.map(e=>`<tr>
+    <td><div class="patient-cell"><div class="avatar" style="background:${aColor(e.name)}">${initials(e.name)}</div><div><div class="p-name" style="cursor:default">${e.name}</div><div class="p-id">${e.phone}</div></div></div></td>
+    <td style="font-size:12px;font-weight:600;color:var(--teal)">${e.interest}</td>
+    <td style="font-size:11.5px;color:var(--muted)">${e.source}</td>
+    <td style="font-size:11.5px;color:var(--muted)">${e.date}</td>
+    <td><span class="badge ${badge(e.status)}">${e.status}</span></td>
+    <td style="white-space:nowrap">
+      ${e.status==='New'?`<button class="btn btn-secondary btn-sm" onclick="setEnqStatus('${e.id}','Contacted')">📞 Contacted</button>`:''}
+      ${e.status!=='Converted'&&e.status!=='Lost'?`<button class="btn btn-success btn-sm" onclick="convertEnquiry('${e.id}')">✅ Convert</button><button class="btn btn-danger btn-sm" onclick="setEnqStatus('${e.id}','Lost')">✕ Lost</button>`:''}
+      <a class="btn btn-wa btn-sm" href="https://wa.me/${e.phone.replace(/\D/g,'')}?text=${encodeURIComponent('Namaste '+e.name+' ji, Vedica Health Care se. Aapki '+e.interest+' enquiry ke regarding baat karni thi.')}" target="_blank">💬 WhatsApp</a>
+    </td></tr>`).join(''):`<tr><td colspan="6"><div class="empty"><div class="empty-icon">📞</div><div class="empty-text">No enquiries found</div></div></td></tr>`;
+}
+function saveEnquiry(){
+  const name=$('e-name').value.trim();if(!name){toast('Name required','error');return}
+  enquiries.unshift({id:nextId('ENQ-',enquiries),name,phone:$('e-phone').value,interest:$('e-interest').value,source:$('e-source').value,date:TODAY,status:'New',notes:$('e-notes').value});
+  closeModal('enquiry-modal');renderEnquiries();logAct('📞',`New enquiry from ${name} (${$('e-source').value})`);toast('Enquiry saved!','success');$('e-name').value='';$('e-phone').value='';
+}
+function setEnqStatus(id,st){const e=enquiries.find(x=>x.id===id);if(e){e.status=st;renderEnquiries();logAct('📞',`Enquiry ${e.name} marked ${st}`);toast(`Marked as ${st}`,'success')}}
+function convertEnquiry(id){
+  const e=enquiries.find(x=>x.id===id);if(!e)return;
+  e.status='Converted';
+  const pid=nextId('VHC-P',patients);
+  patients.push({id:pid,name:e.name,age:0,phone:e.phone,emg:'',type:e.interest.includes('Physio')?'Physiotherapy':e.interest.includes('Post')?'Post-Op':e.interest.includes('Dementia')?'Dementia':e.interest.includes('Companion')?'Medical Companion':'Elder Care',staff:'',location:'',since:TODAY,status:'Active',notes:e.notes});
+  renderEnquiries();renderPatients();logAct('✅',`Enquiry ${e.name} converted to patient ${pid}`);
+  toast(`${e.name} converted to patient! 🎉`,'success');
+}
+
+// ═══════════ PATIENTS ═══════════
+function populateSelects(){
+  const pn=patients.map(p=>`<option value="${p.id}">${p.name} (${p.id})</option>`).join('');
+  ['s-patient','cl-patient','inv-patient'].forEach(id=>{if($(id))$(id).innerHTML=pn});
+  const sn=staff.map(s=>`<option value="${s.id}">${s.name} — ${s.role}</option>`).join('');
+  ['p-staff','s-staff'].forEach(id=>{if($(id))$(id).innerHTML=sn});
+  const sv=services.map(s=>`<option value="${s.id}">${s.id} — ${(getPatient(s.patientId)||{}).name||''}</option>`).join('');
+  ['cl-service','inv-service'].forEach(id=>{if($(id))$(id).innerHTML=sv});
+  if($('pay-invoice'))$('pay-invoice').innerHTML=invoices.filter(i=>invBalance(i)>0).map(i=>`<option value="${i.id}">${i.id} — ${(getPatient(i.patientId)||{}).name} — Balance ${fmt(invBalance(i))}</option>`).join('');
+}
+function openPatientModal(){$('patient-modal-title').textContent='Add New Patient';openModal('patient-modal')}
+function renderPatients(){
+  refreshOverdue();
+  const q=($('patient-search')?.value||'').toLowerCase();
+  const sf=$('patient-status-filter')?.value||'',tf=$('patient-type-filter')?.value||'';
+  const list=patients.filter(p=>(!q||p.name.toLowerCase().includes(q)||p.id.toLowerCase().includes(q)||p.phone.includes(q))&&(!sf||p.status===sf)&&(!tf||p.type===tf));
+  $('patient-count').textContent=`(${list.length})`;
+  $('patient-table-body').innerHTML=list.length?list.map(p=>{
+    const out=invoices.filter(i=>i.patientId===p.id).reduce((a,i)=>a+invBalance(i),0);
+    return `<tr>
+      <td>${pCell(p.id)}</td>
+      <td style="font-size:12px;color:var(--teal);font-weight:600">${p.type}</td>
+      <td style="font-size:12px">${(getStaffM(p.staff)||{}).name||'—'}</td>
+      <td style="font-size:11.5px;color:var(--muted)">${p.location||'—'}</td>
+      <td style="font-weight:700;color:${out>0?'#E65100':'#2E7D32'}">${out>0?fmt(out):'✓ Clear'}</td>
+      <td><span class="badge ${badge(p.status)}">${p.status}</span></td>
+      <td style="white-space:nowrap">
+        <button class="btn btn-secondary btn-sm" onclick="openPatientDetail('${p.id}')">👁 View</button>
+        <button class="btn btn-danger btn-sm" onclick="deletePatient('${p.id}')">🗑</button>
+      </td></tr>`}).join(''):`<tr><td colspan="7"><div class="empty"><div class="empty-icon">🔍</div><div class="empty-text">No patients found</div></div></td></tr>`;
+}
+function savePatient(){
+  const name=$('p-name').value.trim();if(!name){toast('Patient name required','error');return}
+  const pid=nextId('VHC-P',patients);
+  patients.push({id:pid,name,age:+$('p-age').value||0,phone:$('p-phone').value,emg:$('p-emg').value,type:$('p-type').value,staff:$('p-staff').value,location:$('p-location').value,since:$('p-date').value||TODAY,status:$('p-status').value,notes:$('p-notes').value});
+  closeModal('patient-modal');renderPatients();renderDashboard();logAct('👤',`Patient ${name} registered (${pid})`);toast(`Patient ${name} added!`,'success');$('p-name').value='';
+}
+function deletePatient(id){
+  const p=getPatient(id);if(!p)return;
+  if(!confirm(`Delete patient ${p.name}? Iske services, invoices sab rahenge par patient record hat jayega.`))return;
+  patients=patients.filter(x=>x.id!==id);renderPatients();renderDashboard();logAct('🗑',`Patient ${p.name} deleted`);toast('Patient deleted','warn');
+}
+// PATIENT 360° DETAIL
+function openPatientDetail(pid){
+  const p=getPatient(pid);if(!p)return;
+  refreshOverdue();
+  const psvc=services.filter(s=>s.patientId===pid);
+  const pinv=invoices.filter(i=>i.patientId===pid);
+  const pclm=claims.filter(c=>c.patientId===pid);
+  const ppay=payments.filter(x=>x.patientId===pid);
+  const out=pinv.reduce((a,i)=>a+invBalance(i),0);
+  const paid=pinv.reduce((a,i)=>a+invPaid(i),0);
+  $('pd-title').textContent=p.name+' — 360° View';
+  $('pd-body').innerHTML=`
+    <div style="display:flex;align-items:center;gap:14px;margin-bottom:16px">
+      <div class="avatar" style="width:52px;height:52px;font-size:19px;background:${aColor(p.name)}">${initials(p.name)}</div>
+      <div><div style="font-family:'Playfair Display',serif;font-size:19px;font-weight:700;color:var(--teal)">${p.name}</div>
+      <div style="font-size:12px;color:var(--muted)">${p.id} · ${p.age?p.age+' yrs · ':''}${p.type}</div></div>
+      <span class="badge ${badge(p.status)}" style="margin-left:auto">${p.status}</span>
+    </div>
+    <div class="grid3" style="margin-bottom:14px">
+      <div class="aging-bucket"><div class="aging-amt" style="color:#2E7D32">${fmt(paid)}</div><div class="aging-lbl">Total Paid</div></div>
+      <div class="aging-bucket"><div class="aging-amt" style="color:${out>0?'#E65100':'#2E7D32'}">${fmt(out)}</div><div class="aging-lbl">Outstanding</div></div>
+      <div class="aging-bucket"><div class="aging-amt" style="color:var(--teal)">${psvc.length}</div><div class="aging-lbl">Services</div></div>
+    </div>
+    <div class="detail-grid">
+      <div class="detail-item"><div class="detail-label">Phone</div><div class="detail-value">${p.phone||'—'}</div></div>
+      <div class="detail-item"><div class="detail-label">Emergency</div><div class="detail-value">${p.emg||'—'}</div></div>
+      <div class="detail-item"><div class="detail-label">Location</div><div class="detail-value">${p.location||'—'}</div></div>
+      <div class="detail-item"><div class="detail-label">Care Staff</div><div class="detail-value">${(getStaffM(p.staff)||{}).name||'Not assigned'}</div></div>
+      <div class="detail-item"><div class="detail-label">Since</div><div class="detail-value">${p.since}</div></div>
+      <div class="detail-item"><div class="detail-label">Medical Notes</div><div class="detail-value" style="font-weight:400;font-size:12.5px">${p.notes||'—'}</div></div>
+    </div>
+    ${p.phone?`<a class="btn btn-wa" style="margin-bottom:14px" href="https://wa.me/${p.phone.replace(/\D/g,'')}?text=${encodeURIComponent('Namaste '+p.name+' ji, Vedica Health Care se.')}" target="_blank">💬 WhatsApp Patient</a>`:''}
+    <div class="tab-row">
+      <div class="tab active" onclick="pdTab(this,'pd-inv')">Invoices (${pinv.length})</div>
+      <div class="tab" onclick="pdTab(this,'pd-svc')">Services (${psvc.length})</div>
+      <div class="tab" onclick="pdTab(this,'pd-clm')">Claims (${pclm.length})</div>
+      <div class="tab" onclick="pdTab(this,'pd-pay')">Payments (${ppay.length})</div>
+    </div>
+    <div id="pd-inv" class="pd-pane">${pinv.length?`<table><thead><tr><th>Invoice</th><th>Total</th><th>Balance</th><th>Status</th></tr></thead><tbody>${pinv.map(i=>`<tr><td style="font-weight:600;font-size:12px">${i.id}</td><td>${fmt(invTotal(i))}</td><td style="color:#E65100;font-weight:600">${fmt(invBalance(i))}</td><td><span class="badge ${badge(i.status)}">${i.status}</span></td></tr>`).join('')}</tbody></table>`:'<div class="empty"><div class="empty-text">No invoices</div></div>'}</div>
+    <div id="pd-svc" class="pd-pane" style="display:none">${psvc.length?`<table><thead><tr><th>Service</th><th>Type</th><th>Rate</th><th>Status</th></tr></thead><tbody>${psvc.map(s=>`<tr><td style="font-size:12px;font-weight:600">${s.id}</td><td style="font-size:12px">${s.type}</td><td>${fmt(s.rate)}</td><td><span class="badge ${badge(s.status)}">${s.status}</span></td></tr>`).join('')}</tbody></table>`:'<div class="empty"><div class="empty-text">No services</div></div>'}</div>
+    <div id="pd-clm" class="pd-pane" style="display:none">${pclm.length?`<table><thead><tr><th>Claim</th><th>Insurer</th><th>Amount</th><th>Status</th></tr></thead><tbody>${pclm.map(c=>`<tr><td style="font-size:12px;font-weight:600">${c.id}</td><td style="font-size:12px">${c.insurer}</td><td>${fmt(c.amount)}</td><td><span class="badge ${badge(c.status)}">${c.status}</span></td></tr>`).join('')}</tbody></table>`:'<div class="empty"><div class="empty-text">No claims</div></div>'}</div>
+    <div id="pd-pay" class="pd-pane" style="display:none">${ppay.length?`<table><thead><tr><th>ID</th><th>Amount</th><th>Mode</th><th>Date</th></tr></thead><tbody>${ppay.map(x=>`<tr><td style="font-size:12px;font-weight:600">${x.id}</td><td style="color:#2E7D32;font-weight:600">${fmt(x.amount)}</td><td style="font-size:12px">${x.mode}</td><td style="font-size:12px;color:var(--muted)">${x.date}</td></tr>`).join('')}</tbody></table>`:'<div class="empty"><div class="empty-text">No payments yet</div></div>'}</div>`;
+  $('patient-detail-modal').classList.add('open');
+}
+function pdTab(el,paneId){
+  el.parentElement.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));el.classList.add('active');
+  document.querySelectorAll('.pd-pane').forEach(p=>p.style.display='none');$(paneId).style.display='block';
+}
+
+// ═══════════ SERVICES ═══════════
+function renderServices(){
+  const q=($('service-search')?.value||'').toLowerCase(),tf=$('service-type-filter')?.value||'';
+  const list=services.filter(s=>{const p=getPatient(s.patientId);return (!q||s.id.toLowerCase().includes(q)||(p&&p.name.toLowerCase().includes(q))||s.type.toLowerCase().includes(q))&&(!tf||s.type===tf)});
+  const rev=services.filter(s=>s.status==='Active').reduce((a,s)=>a+s.rate,0);
+  $('service-kpi-row').innerHTML=`
+    <div class="kpi-card"><div class="kpi-bar" style="background:var(--teal)"></div><div class="kpi-label">Total Services</div><div class="kpi-value">${services.length}</div></div>
+    <div class="kpi-card"><div class="kpi-bar" style="background:var(--sage)"></div><div class="kpi-label">Active</div><div class="kpi-value">${services.filter(s=>s.status==='Active').length}</div></div>
+    <div class="kpi-card"><div class="kpi-bar" style="background:var(--coral)"></div><div class="kpi-label">Monthly Revenue Potential</div><div class="kpi-value" style="font-size:21px">${fmt(rev)}</div></div>`;
+  $('service-table-body').innerHTML=list.length?list.map(s=>`<tr>
+    <td style="font-weight:700;color:var(--teal-mid);font-size:11.5px">${s.id}</td>
+    <td>${pCell(s.patientId)}</td>
+    <td style="font-size:12px;font-weight:600;color:var(--teal)">${s.type}</td>
+    <td style="font-size:12px">${(getStaffM(s.staffId)||{}).name||'—'}</td>
+    <td style="font-size:11.5px;color:var(--muted)">${s.start}</td>
+    <td style="font-weight:700">${fmt(s.rate)}<span style="font-size:9.5px;color:var(--muted);font-weight:400"> /${s.cycle}</span></td>
+    <td><span class="badge ${badge(s.status)}">${s.status}</span></td>
+    <td><button class="btn btn-danger btn-sm" onclick="deleteService('${s.id}')">🗑</button></td></tr>`).join(''):`<tr><td colspan="8"><div class="empty"><div class="empty-icon">📋</div><div class="empty-text">No services found</div></div></td></tr>`;
+}
+function saveService(){
+  const pid=$('s-patient').value;
+  services.push({id:nextId('SVC-',services),patientId:pid,staffId:$('s-staff').value,type:$('s-type').value,start:$('s-start').value||TODAY,rate:+$('s-rate').value||0,cycle:$('s-cycle').value,status:'Active'});
+  closeModal('service-modal');renderServices();logAct('🏠',`Service created for ${(getPatient(pid)||{}).name}`);toast('Service created!','success');
+}
+function deleteService(id){services=services.filter(s=>s.id!==id);renderServices();toast('Service removed','warn')}
+
+// ═══════════ CLAIMS ═══════════
+function renderClaims(){
+  const q=($('claim-search')?.value||'').toLowerCase(),sf=$('claim-status-filter')?.value||'';
+  const list=claims.filter(c=>{const p=getPatient(c.patientId);return (!q||c.id.toLowerCase().includes(q)||(p&&p.name.toLowerCase().includes(q))||c.insurer.toLowerCase().includes(q))&&(!sf||c.status===sf)});
+  $('claims-badge').textContent=claims.filter(c=>c.status==='Pending'||c.status==='Submitted').length;
+  $('claims-kpi-row').innerHTML=`
+    <div class="kpi-card"><div class="kpi-bar" style="background:var(--teal)"></div><div class="kpi-label">Total Claims</div><div class="kpi-value">${claims.length}</div></div>
+    <div class="kpi-card"><div class="kpi-bar" style="background:var(--sage)"></div><div class="kpi-label">Approved</div><div class="kpi-value">${claims.filter(c=>c.status==='Approved').length}</div></div>
+    <div class="kpi-card"><div class="kpi-bar" style="background:var(--gold)"></div><div class="kpi-label">Pending / Submitted</div><div class="kpi-value">${claims.filter(c=>c.status==='Pending'||c.status==='Submitted').length}</div></div>
+    <div class="kpi-card"><div class="kpi-bar" style="background:var(--coral)"></div><div class="kpi-label">Rejected</div><div class="kpi-value">${claims.filter(c=>c.status==='Rejected').length}</div></div>`;
+  $('claims-table-body').innerHTML=list.length?list.map(c=>`<tr>
+    <td style="font-weight:700;color:var(--teal-mid);font-size:11.5px">${c.id}</td>
+    <td>${pCell(c.patientId)}</td>
+    <td style="font-size:11.5px;color:var(--muted)">${c.insurer}</td>
+    <td style="font-weight:700">${fmt(c.amount)}</td>
+    <td style="font-size:11.5px;color:var(--muted)">${c.submitted}</td>
+    <td><span class="badge ${badge(c.status)}">${c.status}</span></td>
+    <td style="white-space:nowrap">
+      ${(c.status==='Pending'||c.status==='Submitted')?`<button class="btn btn-success btn-sm" onclick="claimStatus('${c.id}','Approved')">✅</button><button class="btn btn-danger btn-sm" onclick="claimStatus('${c.id}','Rejected')">❌</button>`:''}
+      <button class="btn btn-danger btn-sm" onclick="deleteClaim('${c.id}')">🗑</button></td></tr>`).join(''):`<tr><td colspan="7"><div class="empty"><div class="empty-icon">📋</div><div class="empty-text">No claims found</div></div></td></tr>`;
+}
+function saveClaim(){
+  const pid=$('cl-patient').value;
+  claims.push({id:nextId('CLM-',claims),patientId:pid,serviceId:$('cl-service').value,amount:+$('cl-amount').value||0,insurer:$('cl-insurer').value,submitted:$('cl-date').value||TODAY,status:$('cl-status').value});
+  closeModal('claim-modal');renderClaims();logAct('📋',`Claim filed for ${(getPatient(pid)||{}).name} — ${$('cl-insurer').value}`);toast('Claim filed!','success');
+}
+function claimStatus(id,st){const c=claims.find(x=>x.id===id);if(c){c.status=st;renderClaims();logAct('📋',`Claim ${id} ${st}`);toast(`Claim ${st}`,st==='Approved'?'success':'warn')}}
+function deleteClaim(id){claims=claims.filter(c=>c.id!==id);renderClaims();toast('Claim deleted','warn')}
+
+// ═══════════ BILLING ═══════════
+function renderBilling(){
+  refreshOverdue();
+  const q=($('billing-search')?.value||'').toLowerCase(),sf=$('billing-status-filter')?.value||'';
+  const list=invoices.filter(i=>{const p=getPatient(i.patientId);return (!q||i.id.toLowerCase().includes(q)||(p&&p.name.toLowerCase().includes(q)))&&(!sf||i.status===sf)});
+  const collected=invoices.reduce((a,i)=>a+invPaid(i),0);
+  const pend=invoices.filter(i=>i.status==='Pending'||i.status==='Partial').reduce((a,i)=>a+invBalance(i),0);
+  const ovd=invoices.filter(i=>i.status==='Overdue').reduce((a,i)=>a+invBalance(i),0);
+  $('billing-kpi-row').innerHTML=`
+    <div class="kpi-card"><div class="kpi-bar" style="background:var(--teal)"></div><div class="kpi-label">Total Invoiced</div><div class="kpi-value" style="font-size:21px">${fmt(invoices.reduce((a,i)=>a+invTotal(i),0))}</div></div>
+    <div class="kpi-card"><div class="kpi-bar" style="background:var(--sage)"></div><div class="kpi-label">Collected</div><div class="kpi-value" style="font-size:21px">${fmt(collected)}</div></div>
+    <div class="kpi-card"><div class="kpi-bar" style="background:var(--gold)"></div><div class="kpi-label">Pending / Partial</div><div class="kpi-value" style="font-size:21px">${fmt(pend)}</div></div>
+    <div class="kpi-card"><div class="kpi-bar" style="background:var(--coral)"></div><div class="kpi-label">Overdue</div><div class="kpi-value" style="font-size:21px">${fmt(ovd)}</div></div>`;
+  $('billing-table-body').innerHTML=list.length?list.map(i=>{
+    const p=getPatient(i.patientId)||{};
+    const bal=invBalance(i),pd=invPaid(i);
+    const waMsg=encodeURIComponent(`Namaste ${p.name} ji,\n\nVedica Health Care ki taraf se reminder — Invoice ${i.id} ka balance ${fmt(bal)} due hai (Due date: ${i.due}).\n\nUPI: vedicahealth@hdfcbank\n\nDhanyavaad 🙏`);
+    return `<tr>
+    <td style="font-weight:700;color:var(--teal-mid);font-size:11.5px">${i.id}</td>
+    <td>${pCell(i.patientId)}</td>
+    <td style="font-weight:700">${fmt(invTotal(i))}</td>
+    <td style="color:#2E7D32;font-weight:600">${fmt(pd)}</td>
+    <td style="color:${bal>0?'#E65100':'#2E7D32'};font-weight:700">${fmt(bal)}</td>
+    <td style="font-size:11.5px;color:${i.status==='Overdue'?'#C62828':'var(--muted)'};font-weight:${i.status==='Overdue'?700:400}">${i.due}</td>
+    <td><span class="badge ${badge(i.status)}">${i.status}</span></td>
+    <td style="white-space:nowrap">
+      <button class="btn btn-secondary btn-sm" onclick="printInvoice('${i.id}')">🖨 Print</button>
+      ${bal>0&&p.phone?`<a class="btn btn-wa btn-sm" href="https://wa.me/${p.phone.replace(/\D/g,'')}?text=${waMsg}" target="_blank">💬 Remind</a>`:''}
+      ${bal>0?`<button class="btn btn-success btn-sm" onclick="quickPay('${i.id}')">💰 Pay</button>`:''}
+      <button class="btn btn-danger btn-sm" onclick="deleteInvoice('${i.id}')">🗑</button></td></tr>`}).join(''):`<tr><td colspan="8"><div class="empty"><div class="empty-icon">💳</div><div class="empty-text">No invoices found</div></div></td></tr>`;
+}
+function saveInvoice(){
+  const pid=$('inv-patient').value;
+  const inv={id:nextId('VHC-INV-',invoices),patientId:pid,serviceId:$('inv-service').value,amount:+$('inv-amount').value||0,tax:+$('inv-tax').value||18,due:$('inv-due').value||TODAY,status:'Pending'};
+  invoices.push(inv);
+  closeModal('invoice-modal');renderBilling();logAct('💳',`Invoice ${inv.id} generated — ${fmt(invTotal(inv))}`);toast(`Invoice ${inv.id} generated!`,'success');
+}
+function deleteInvoice(id){invoices=invoices.filter(i=>i.id!==id);renderBilling();toast('Invoice deleted','warn')}
+function quickPay(invId){openModal('payment-modal');setTimeout(()=>{$('pay-invoice').value=invId;fillPayAmount()},50)}
+function fillPayAmount(){
+  const inv=invoices.find(i=>i.id===$('pay-invoice').value);
+  if(inv){$('pay-amount').value=invBalance(inv);$('pay-balance-info').innerHTML=`Invoice total: <b>${fmt(invTotal(inv))}</b> · Already paid: <b style="color:#2E7D32">${fmt(invPaid(inv))}</b> · Balance: <b style="color:#E65100">${fmt(invBalance(inv))}</b>`}
+}
+
+// ═══════════ PRINT INVOICE ═══════════
+function printInvoice(invId){
+  const i=invoices.find(x=>x.id===invId);if(!i)return;
+  const p=getPatient(i.patientId)||{};
+  const sv=getService(i.serviceId)||{};
+  const gst=Math.round(i.amount*i.tax/100);
+  $('print-area').innerHTML=`
+  <div style="font-family:'Inter',sans-serif;max-width:720px;margin:0 auto;color:#1C2B30">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #0D4C5C;padding-bottom:16px;margin-bottom:20px">
+      <div>
+        <div style="font-family:'Playfair Display',serif;font-size:26px;font-weight:700;color:#0D4C5C">🌿 Vedica Health Care</div>
+        <div style="font-size:11.5px;color:#6B8A92;margin-top:4px">Block B, Sector 18, Noida, UP – 201301<br>📞 +91 98765 43210 · ✉ info@vedicahealth.in<br>GSTIN: 09AABCU9603R1ZP</div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-size:22px;font-weight:700;color:#E8634A">TAX INVOICE</div>
+        <div style="font-size:12px;margin-top:6px"><b>${i.id}</b><br>Date: ${TODAY}<br>Due: ${i.due}</div>
+      </div>
+    </div>
+    <div style="display:flex;justify-content:space-between;margin-bottom:22px">
+      <div><div style="font-size:10px;font-weight:700;color:#6B8A92;text-transform:uppercase;letter-spacing:1px">Bill To</div>
+        <div style="font-size:15px;font-weight:700;margin-top:3px">${p.name||''}</div>
+        <div style="font-size:12px;color:#555">${p.location||''}<br>${p.phone||''}</div></div>
+      <div style="text-align:right"><div style="font-size:10px;font-weight:700;color:#6B8A92;text-transform:uppercase;letter-spacing:1px">Status</div>
+        <div style="font-size:14px;font-weight:700;margin-top:3px;color:${i.status==='Paid'?'#2E7D32':'#E65100'}">${i.status.toUpperCase()}</div></div>
+    </div>
+    <table style="width:100%;border-collapse:collapse;margin-bottom:16px">
+      <thead><tr style="background:#0D4C5C;color:#fff">
+        <th style="padding:10px;text-align:left;font-size:11px">DESCRIPTION</th>
+        <th style="padding:10px;text-align:right;font-size:11px">AMOUNT</th></tr></thead>
+      <tbody>
+        <tr><td style="padding:12px 10px;border-bottom:1px solid #eee;font-size:13px">${sv.type||'Healthcare Service'} — ${sv.cycle||'Monthly'} (Service: ${i.serviceId||'—'})</td>
+        <td style="padding:12px 10px;border-bottom:1px solid #eee;text-align:right;font-size:13px">${fmt(i.amount)}</td></tr>
+        <tr><td style="padding:9px 10px;text-align:right;font-size:12.5px;color:#555">GST @ ${i.tax}%</td>
+        <td style="padding:9px 10px;text-align:right;font-size:12.5px">${fmt(gst)}</td></tr>
+        <tr style="background:#E8F4F7"><td style="padding:12px 10px;text-align:right;font-weight:700;font-size:14px">GRAND TOTAL</td>
+        <td style="padding:12px 10px;text-align:right;font-weight:700;font-size:16px;color:#0D4C5C">${fmt(invTotal(i))}</td></tr>
+        <tr><td style="padding:8px 10px;text-align:right;font-size:12px;color:#2E7D32">Paid</td><td style="padding:8px 10px;text-align:right;font-size:12px;color:#2E7D32">${fmt(invPaid(i))}</td></tr>
+        <tr><td style="padding:8px 10px;text-align:right;font-size:13px;font-weight:700;color:#E65100">BALANCE DUE</td><td style="padding:8px 10px;text-align:right;font-size:14px;font-weight:700;color:#E65100">${fmt(invBalance(i))}</td></tr>
+      </tbody>
+    </table>
+    <div style="background:#F8FAFA;border:1px solid #D8EAED;border-radius:8px;padding:12px;font-size:12px;margin-bottom:18px">
+      <b>Payment Options:</b> UPI: vedicahealth@hdfcbank · Bank: HDFC Bank A/c 5020 1234 5678 90 (IFSC: HDFC0001234)
+    </div>
+    <div style="font-size:10.5px;color:#999;text-align:center;border-top:1px solid #eee;padding-top:12px">
+      Ghar jaisi dekhbhal, apno jaisa bharosa 🙏 · This is a computer generated invoice.
+    </div>
+  </div>`;
+  window.print();
+  logAct('🖨',`Invoice ${invId} printed`);
+}
+
+// ═══════════ PAYMENTS ═══════════
+function renderPaymentsKpi(){
+  const tot=payments.reduce((a,p)=>a+p.amount,0);
+  const modes={};payments.forEach(p=>modes[p.mode]=(modes[p.mode]||0)+p.amount);
+  $('payments-kpi-row').innerHTML=`
+    <div class="kpi-card"><div class="kpi-bar" style="background:var(--teal)"></div><div class="kpi-label">Total Collected</div><div class="kpi-value" style="font-size:21px">${fmt(tot)}</div></div>
+    <div class="kpi-card"><div class="kpi-bar" style="background:var(--sage)"></div><div class="kpi-label">via UPI</div><div class="kpi-value" style="font-size:21px">${fmt(modes['UPI']||0)}</div></div>
+    <div class="kpi-card"><div class="kpi-bar" style="background:var(--gold)"></div><div class="kpi-label">Bank Transfer</div><div class="kpi-value" style="font-size:21px">${fmt(modes['Bank Transfer']||0)}</div></div>
+    <div class="kpi-card"><div class="kpi-bar" style="background:var(--coral)"></div><div class="kpi-label">Cash / Cheque</div><div class="kpi-value" style="font-size:21px">${fmt((modes['Cash']||0)+(modes['Cheque']||0))}</div></div>`;
+}
+function renderPayments(){
+  $('payments-table-body').innerHTML=payments.length?payments.map(x=>`<tr>
+    <td style="font-weight:700;color:var(--teal-mid);font-size:11.5px">${x.id}</td>
+    <td>${pCell(x.patientId)}</td>
+    <td style="font-size:11.5px;color:var(--muted)">${x.invoiceId||'—'}</td>
+    <td style="font-weight:700;color:#2E7D32">${fmt(x.amount)}</td>
+    <td><span class="badge b-process">${x.mode}</span></td>
+    <td style="font-size:11.5px;color:var(--muted)">${x.date}</td>
+    <td style="white-space:nowrap"><button class="btn btn-secondary btn-sm" onclick="printReceipt('${x.id}')">🖨 Receipt</button>
+    <button class="btn btn-danger btn-sm" onclick="deletePayment('${x.id}')">🗑</button></td></tr>`).join(''):`<tr><td colspan="7"><div class="empty"><div class="empty-icon">💰</div><div class="empty-text">No payments recorded</div></div></td></tr>`;
+}
+function savePayment(){
+  const invId=$('pay-invoice').value;
+  const inv=invoices.find(i=>i.id===invId);if(!inv){toast('Select an invoice','error');return}
+  const amt=+$('pay-amount').value||0;if(amt<=0){toast('Enter valid amount','error');return}
+  const pay={id:nextId('PAY-',payments),patientId:inv.patientId,invoiceId:invId,amount:amt,mode:$('pay-mode').value,date:$('pay-date').value||TODAY,ref:$('pay-ref').value};
+  payments.push(pay);refreshOverdue();
+  closeModal('payment-modal');renderPayments();renderPaymentsKpi();renderBilling();
+  const bal=invBalance(inv);
+  logAct('💰',`Payment ${fmt(amt)} received from ${(getPatient(inv.patientId)||{}).name} (${pay.mode})`);
+  toast(bal<=0?`Full payment received! Invoice ${invId} marked Paid ✅`:`Partial payment saved. Balance: ${fmt(bal)}`,'success');
+}
+function deletePayment(id){payments=payments.filter(p=>p.id!==id);refreshOverdue();renderPayments();renderPaymentsKpi();renderBilling();toast('Payment deleted','warn')}
+function printReceipt(payId){
+  const x=payments.find(p=>p.id===payId);if(!x)return;
+  const p=getPatient(x.patientId)||{};
+  $('print-area').innerHTML=`
+  <div style="font-family:'Inter',sans-serif;max-width:560px;margin:0 auto;border:2px solid #0D4C5C;border-radius:12px;padding:28px">
+    <div style="text-align:center;border-bottom:2px dashed #D8EAED;padding-bottom:14px;margin-bottom:16px">
+      <div style="font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:#0D4C5C">🌿 Vedica Health Care</div>
+      <div style="font-size:11px;color:#6B8A92">Sector 18, Noida · +91 98765 43210</div>
+      <div style="font-size:16px;font-weight:700;color:#E8634A;margin-top:10px">PAYMENT RECEIPT</div>
+    </div>
+    <table style="width:100%;font-size:13px;line-height:2">
+      <tr><td style="color:#6B8A92">Receipt No.</td><td style="text-align:right;font-weight:700">${x.id}</td></tr>
+      <tr><td style="color:#6B8A92">Date</td><td style="text-align:right">${x.date}</td></tr>
+      <tr><td style="color:#6B8A92">Received From</td><td style="text-align:right;font-weight:700">${p.name||''}</td></tr>
+      <tr><td style="color:#6B8A92">Against Invoice</td><td style="text-align:right">${x.invoiceId||'—'}</td></tr>
+      <tr><td style="color:#6B8A92">Payment Mode</td><td style="text-align:right">${x.mode}</td></tr>
+      <tr><td style="color:#6B8A92">Reference</td><td style="text-align:right">${x.ref||'—'}</td></tr>
+    </table>
+    <div style="background:#E8F4F7;border-radius:10px;padding:14px;text-align:center;margin:16px 0">
+      <div style="font-size:11px;color:#6B8A92;text-transform:uppercase;letter-spacing:1px">Amount Received</div>
+      <div style="font-family:'Playfair Display',serif;font-size:28px;font-weight:700;color:#0D4C5C">${fmt(x.amount)}</div>
+    </div>
+    <div style="font-size:10.5px;color:#999;text-align:center">Dhanyavaad! 🙏 This is a computer generated receipt.</div>
+  </div>`;
+  window.print();
+}
+
+// ═══════════ STAFF ═══════════
+function renderStaff(){
+  const q=($('staff-search')?.value||'').toLowerCase(),rf=$('staff-type-filter')?.value||'';
+  const list=staff.filter(s=>(!q||s.name.toLowerCase().includes(q)||s.role.toLowerCase().includes(q)||s.location.toLowerCase().includes(q))&&(!rf||s.role===rf));
+  const avg=(staff.reduce((a,s)=>a+s.rating,0)/Math.max(staff.length,1)).toFixed(1);
+  $('staff-kpi-row').innerHTML=`
+    <div class="kpi-card"><div class="kpi-bar" style="background:var(--teal)"></div><div class="kpi-label">Total Staff</div><div class="kpi-value">${staff.length}</div></div>
+    <div class="kpi-card"><div class="kpi-bar" style="background:var(--sage)"></div><div class="kpi-label">Active</div><div class="kpi-value">${staff.filter(s=>s.status==='Active').length}</div></div>
+    <div class="kpi-card"><div class="kpi-bar" style="background:var(--gold)"></div><div class="kpi-label">Avg Rating</div><div class="kpi-value">${avg}<span class="kpi-unit">/5</span></div></div>
+    <div class="kpi-card"><div class="kpi-bar" style="background:var(--coral)"></div><div class="kpi-label">Monthly Salary Cost</div><div class="kpi-value" style="font-size:21px">${fmt(staff.reduce((a,s)=>a+s.salary,0))}</div></div>`;
+  $('staff-table-body').innerHTML=list.length?list.map(s=>{
+    const pc=patients.filter(p=>p.staff===s.id&&p.status==='Active').length;
+    return `<tr>
+    <td><div class="patient-cell"><div class="avatar" style="background:${aColor(s.name)}">${initials(s.name)}</div><div><div class="p-name" style="cursor:default">${s.name}</div><div class="p-id">${s.id} · ${s.exp}yr exp</div></div></div></td>
+    <td style="font-size:12px;font-weight:600;color:var(--teal)">${s.role}</td>
+    <td style="text-align:center;font-weight:700">${pc}</td>
+    <td style="font-size:11.5px;color:var(--muted)">${s.location}</td>
+    <td style="font-size:12px">⭐ ${s.rating}</td>
+    <td><span class="badge ${badge(s.status)}">${s.status}</span></td>
+    <td style="white-space:nowrap">
+      <a class="btn btn-wa btn-sm" href="https://wa.me/${s.phone.replace(/\D/g,'')}" target="_blank">💬</a>
+      <button class="btn btn-danger btn-sm" onclick="deleteStaffM('${s.id}')">🗑</button></td></tr>`}).join(''):`<tr><td colspan="7"><div class="empty"><div class="empty-icon">👩‍⚕️</div><div class="empty-text">No staff found</div></div></td></tr>`;
+}
+function saveStaff(){
+  const name=$('st-name').value.trim();if(!name){toast('Staff name required','error');return}
+  staff.push({id:nextId('STF-',staff),name,role:$('st-role').value,phone:$('st-phone').value,location:$('st-location').value,exp:+$('st-exp').value||0,salary:+$('st-salary').value||0,rating:5.0,status:'Active',cert:$('st-cert').value});
+  closeModal('staff-modal');renderStaff();logAct('👩‍⚕️',`Staff ${name} joined the team`);toast(`${name} added to team!`,'success');$('st-name').value='';
+}
+function deleteStaffM(id){const s=getStaffM(id);staff=staff.filter(x=>x.id!==id);renderStaff();logAct('🗑',`Staff ${s?s.name:id} removed`);toast('Staff removed','warn')}
+
+// ═══════════ ATTENDANCE ═══════════
+function attFor(date){if(!attendance[date])attendance[date]={};return attendance[date]}
+function cycleAtt(date,sid){
+  const rec=attFor(date);
+  const cur=rec[sid];
+  rec[sid] = cur==='P'?'A':(cur==='A'?'L':(cur==='L'?undefined:'P'));
+  if(rec[sid]===undefined)delete rec[sid];
+  renderAttendance();
+}
+function markAllPresent(){
+  const date=$('att-date')?.value||TODAY;
+  const rec=attFor(date);
+  staff.forEach(s=>rec[s.id]='P');
+  renderAttendance();toast('All staff marked Present ✅','success');logAct('📅','All staff marked present for '+date);
+}
+function monthStats(sid,month){
+  let P=0,A=0,L=0;
+  Object.entries(attendance).forEach(([d,rec])=>{
+    if(d.startsWith(month)&&rec[sid]){if(rec[sid]==='P')P++;else if(rec[sid]==='A')A++;else L++}
+  });
+  return {P,A,L};
+}
+function renderAttendance(){
+  if(!$('att-date').value)$('att-date').value=TODAY;
+  const date=$('att-date').value;
+  const month=date.slice(0,7);
+  $('att-date-label').textContent=new Date(date).toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'});
+  const rec=attFor(date);
+  const pToday=Object.values(rec).filter(v=>v==='P').length;
+  const aToday=Object.values(rec).filter(v=>v==='A').length;
+  const lToday=Object.values(rec).filter(v=>v==='L').length;
+  $('att-kpis').innerHTML=`
+    <div class="kpi-card"><div class="kpi-bar" style="background:var(--teal)"></div><div class="kpi-label">Total Staff</div><div class="kpi-value">${staff.length}</div></div>
+    <div class="kpi-card"><div class="kpi-bar" style="background:var(--sage)"></div><div class="kpi-label">Present Today</div><div class="kpi-value" style="color:#2E7D32">${pToday}</div></div>
+    <div class="kpi-card"><div class="kpi-bar" style="background:var(--coral)"></div><div class="kpi-label">Absent</div><div class="kpi-value" style="color:#C62828">${aToday}</div></div>
+    <div class="kpi-card"><div class="kpi-bar" style="background:var(--gold)"></div><div class="kpi-label">On Leave</div><div class="kpi-value" style="color:#E65100">${lToday}</div></div>`;
+  $('att-table-body').innerHTML=staff.map(s=>{
+    const st=rec[s.id];
+    const ms=monthStats(s.id,month);
+    const totalMarked=ms.P+ms.A+ms.L;
+    const pct=totalMarked?Math.round(ms.P/totalMarked*100):0;
+    return `<tr>
+    <td><div class="patient-cell"><div class="avatar" style="background:${aColor(s.name)}">${initials(s.name)}</div><div><div class="p-name" style="cursor:default">${s.name}</div><div class="p-id">${s.id}</div></div></div></td>
+    <td style="font-size:12px;color:var(--teal);font-weight:600">${s.role}</td>
+    <td><button class="att-cell ${st?'att-'+st:'att-none'}" onclick="cycleAtt('${date}','${s.id}')">${st||'—'}</button></td>
+    <td style="font-size:12px"><b style="color:#2E7D32">${ms.P}P</b> / <b style="color:#C62828">${ms.A}A</b> / <b style="color:#E65100">${ms.L}L</b></td>
+    <td><div style="display:flex;align-items:center;gap:8px"><div class="prog-bar-wrap" style="flex:1;margin:0"><div class="prog-bar" style="width:${pct}%;background:${pct>=90?'#2E7D32':pct>=75?'#D4A843':'#C62828'}"></div></div><span style="font-size:11.5px;font-weight:700">${pct}%</span></div></td></tr>`}).join('');
+}
+
+// ═══════════ PAYROLL ═══════════
+function renderPayroll(){
+  if(!$('payroll-month').value)$('payroll-month').value=THIS_MONTH;
+  const month=$('payroll-month').value;
+  $('payroll-month-label').textContent=new Date(month+'-01').toLocaleDateString('en-IN',{month:'long',year:'numeric'});
+  if(!advances[month])advances[month]={};
+  if(!payrollPaid[month])payrollPaid[month]={};
+  let totalNet=0,totalAdv=0;
+  const rows=staff.map(s=>{
+    const ms=monthStats(s.id,month);
+    const earned=Math.round(s.salary/30*ms.P);
+    const adv=advances[month][s.id]||0;
+    const net=Math.max(0,earned-adv);
+    totalNet+=net;totalAdv+=adv;
+    const paid=payrollPaid[month][s.id];
+    return `<tr>
+    <td><div class="patient-cell"><div class="avatar" style="background:${aColor(s.name)}">${initials(s.name)}</div><div><div class="p-name" style="cursor:default">${s.name}</div><div class="p-id">${s.role}</div></div></div></td>
+    <td style="font-weight:600">${fmt(s.salary)}</td>
+    <td style="text-align:center;font-weight:700;color:#2E7D32">${ms.P}</td>
+    <td style="font-weight:600">${fmt(earned)}</td>
+    <td style="color:#E65100;font-weight:600">${adv?'−'+fmt(adv):'—'}</td>
+    <td style="font-weight:700;color:var(--teal);font-size:13.5px">${fmt(net)}</td>
+    <td>${paid?'<span class="badge b-paid">Paid</span>':'<span class="badge b-pending">Unpaid</span>'}</td>
+    <td style="white-space:nowrap">
+      ${!paid?`<button class="btn btn-success btn-sm" onclick="payStaff('${s.id}','${month}')">💵 Pay</button><button class="btn btn-secondary btn-sm" onclick="openAdvance('${s.id}')">+ Advance</button>`:`<button class="btn btn-secondary btn-sm" onclick="printSalarySlip('${s.id}','${month}')">🖨 Slip</button>`}
+    </td></tr>`}).join('');
+  $('payroll-table-body').innerHTML=rows;
+  const paidCount=Object.keys(payrollPaid[month]).length;
+  $('payroll-kpis').innerHTML=`
+    <div class="kpi-card"><div class="kpi-bar" style="background:var(--teal)"></div><div class="kpi-label">Total Payable</div><div class="kpi-value" style="font-size:21px">${fmt(totalNet)}</div></div>
+    <div class="kpi-card"><div class="kpi-bar" style="background:var(--sage)"></div><div class="kpi-label">Paid Out</div><div class="kpi-value">${paidCount}<span class="kpi-unit">/ ${staff.length} staff</span></div></div>
+    <div class="kpi-card"><div class="kpi-bar" style="background:var(--gold)"></div><div class="kpi-label">Advances Given</div><div class="kpi-value" style="font-size:21px">${fmt(totalAdv)}</div></div>
+    <div class="kpi-card"><div class="kpi-bar" style="background:var(--coral)"></div><div class="kpi-label">Base Salary Cost</div><div class="kpi-value" style="font-size:21px">${fmt(staff.reduce((a,s)=>a+s.salary,0))}</div></div>`;
+}
+let advStaffId=null;
+function openAdvance(sid){advStaffId=sid;$('adv-staff-name').value=(getStaffM(sid)||{}).name||'';$('adv-amount').value='';$('advance-modal').classList.add('open')}
+function saveAdvance(){
+  const month=$('payroll-month').value||THIS_MONTH;
+  const amt=+$('adv-amount').value||0;if(amt<=0){toast('Enter valid amount','error');return}
+  if(!advances[month])advances[month]={};
+  advances[month][advStaffId]=(advances[month][advStaffId]||0)+amt;
+  closeModal('advance-modal');renderPayroll();
+  logAct('💵',`Advance ${fmt(amt)} given to ${(getStaffM(advStaffId)||{}).name}`);toast('Advance recorded','success');
+}
+function payStaff(sid,month){
+  payrollPaid[month][sid]=true;renderPayroll();
+  const s=getStaffM(sid);
+  logAct('💵',`Salary paid to ${s?s.name:sid} for ${month}`);
+  toast(`Salary paid to ${s?s.name:''} ✅`,'success');
+}
+function printSalarySlip(sid,month){
+  const s=getStaffM(sid);if(!s)return;
+  const ms=monthStats(sid,month);
+  const earned=Math.round(s.salary/30*ms.P);
+  const adv=(advances[month]||{})[sid]||0;
+  const net=Math.max(0,earned-adv);
+  $('print-area').innerHTML=`
+  <div style="font-family:'Inter',sans-serif;max-width:560px;margin:0 auto;border:2px solid #0D4C5C;border-radius:12px;padding:28px">
+    <div style="text-align:center;border-bottom:2px dashed #D8EAED;padding-bottom:12px;margin-bottom:14px">
+      <div style="font-family:'Playfair Display',serif;font-size:20px;font-weight:700;color:#0D4C5C">🌿 Vedica Health Care</div>
+      <div style="font-size:15px;font-weight:700;color:#E8634A;margin-top:8px">SALARY SLIP — ${new Date(month+'-01').toLocaleDateString('en-IN',{month:'long',year:'numeric'})}</div>
+    </div>
+    <table style="width:100%;font-size:13px;line-height:2.1">
+      <tr><td style="color:#6B8A92">Employee</td><td style="text-align:right;font-weight:700">${s.name} (${s.id})</td></tr>
+      <tr><td style="color:#6B8A92">Role</td><td style="text-align:right">${s.role}</td></tr>
+      <tr><td style="color:#6B8A92">Base Salary</td><td style="text-align:right">${fmt(s.salary)}</td></tr>
+      <tr><td style="color:#6B8A92">Days Present</td><td style="text-align:right;font-weight:700;color:#2E7D32">${ms.P} days</td></tr>
+      <tr><td style="color:#6B8A92">Earned (Salary÷30 × Days)</td><td style="text-align:right">${fmt(earned)}</td></tr>
+      <tr><td style="color:#6B8A92">Advance Deduction</td><td style="text-align:right;color:#C62828">−${fmt(adv)}</td></tr>
+    </table>
+    <div style="background:#E8F4F7;border-radius:10px;padding:14px;text-align:center;margin:14px 0">
+      <div style="font-size:11px;color:#6B8A92;text-transform:uppercase;letter-spacing:1px">Net Pay</div>
+      <div style="font-family:'Playfair Display',serif;font-size:26px;font-weight:700;color:#0D4C5C">${fmt(net)}</div>
+    </div>
+    <div style="font-size:10.5px;color:#999;text-align:center">Computer generated salary slip.</div>
+  </div>`;
+  window.print();
+}
+
+// ═══════════ ACTIVITY LOG FULL ═══════════
+function renderActivityFull(){
+  $('activity-count').textContent=activityLog.length+' entries';
+  $('activity-full-list').innerHTML=activityLog.map(a=>`<div class="tl-item"><div class="tl-icon" style="background:var(--teal-light)">${a.icon}</div><div><div class="tl-text">${a.text}</div><div class="tl-time">${a.time}</div></div></div>`).join('');
+}
+
+// ═══════════ CSV EXPORT ═══════════
+function exportCSV(type){
+  let rows=[],name=type;
+  if(type==='patients'){rows=[['ID','Name','Age','Phone','Type','Staff','Location','Since','Status']];patients.forEach(p=>rows.push([p.id,p.name,p.age,p.phone,p.type,(getStaffM(p.staff)||{}).name||'',p.location,p.since,p.status]))}
+  if(type==='invoices'){refreshOverdue();rows=[['Invoice','Patient','Amount','GST%','Total','Paid','Balance','Due','Status']];invoices.forEach(i=>rows.push([i.id,(getPatient(i.patientId)||{}).name||'',i.amount,i.tax,invTotal(i),invPaid(i),invBalance(i),i.due,i.status]))}
+  if(type==='enquiries'){rows=[['ID','Name','Phone','Interest','Source','Date','Status']];enquiries.forEach(e=>rows.push([e.id,e.name,e.phone,e.interest,e.source,e.date,e.status]))}
+  if(type==='payroll'){const m=$('payroll-month')?.value||THIS_MONTH;rows=[['Staff','Role','Base Salary','Days Present','Earned','Advance','Net Pay']];staff.forEach(s=>{const ms=monthStats(s.id,m);const earned=Math.round(s.salary/30*ms.P);const adv=(advances[m]||{})[s.id]||0;rows.push([s.name,s.role,s.salary,ms.P,earned,adv,Math.max(0,earned-adv)])});name='payroll-'+m}
+  const csv=rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`vedica-${name}.csv`;a.click();
+  toast('CSV downloaded! 📥','success');logAct('📥',`Exported ${type} to CSV`);
+}
+
+// ═══════════ RATE CARD ═══════════
+function renderRateCard(){
+  $('ratecard-body').innerHTML=rateCard.map((r,i)=>`<tr><td style="font-size:12.5px">${r.service}</td><td><input type="number" value="${r.rate}" onchange="rateCard[${i}].rate=+this.value" style="width:100px;font-weight:700;color:var(--teal)"></td><td style="color:var(--muted);font-size:12px">/ ${r.unit}</td></tr>`).join('');
+}
+function saveRateCard(){toast('Rate card saved!','success');logAct('⚙️','Service rate card updated')}
+
+// ═══════════ INIT ═══════════
+function initApp(){
+  $('current-date').textContent=new Date().toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
+  refreshOverdue();
+  renderDashboard();renderEnquiries();renderPatients();renderServices();renderClaims();renderBilling();renderPaymentsKpi();renderPayments();renderStaff();renderRateCard();
+  $('claims-badge').textContent=claims.filter(c=>c.status==='Pending'||c.status==='Submitted').length;
+  $('enq-badge').textContent=enquiries.filter(e=>e.status==='New').length;
+}
+</script>
+</body>
+</html>
